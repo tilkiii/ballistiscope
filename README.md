@@ -14,7 +14,7 @@ To run BallistiScope offline, download [`index.html`](index.html) and open it in
 |---|---|
 | Simulation | Select a profile and choose `Fire` to start playback. Drag the timeline to inspect a particular instant. `Telemetry` keeps the plots in sync with the 3D view. |
 | Results | Plot pressure and velocity against time or position. The other tabs cover recoil, open- and closed-bolt comparisons, exterior ballistics, and a parameter sweep. |
-| 3D Gallery | Rotate the model and use `Show internals` to switch between exterior and cutaway views. |
+| 3D Gallery | Select a profile, rotate the model and choose a two-tone, graphite or bronze finish. Use `Show internals` for a cutaway or `Open in simulation` to continue with the selected profile. |
 
 Select the method label on any Results card to see the assumptions behind that quantity, the atmospheric validity range and the current drag model.
 
@@ -25,6 +25,8 @@ On a phone, drag with one finger to rotate, pinch to zoom, and swipe outside the
 ## Views and data
 
 `Section` reveals the interior of the model. `Side Section` moves the camera to a side view. Use both controls together for a side-on cutaway. You can toggle labels, wireframe, and thermal rendering independently.
+
+The gallery finish carries over to the exterior view in Simulation. It affects appearance only. Cutaway and thermal views retain their own colors.
 
 The thermal view maps simulated temperatures to a schematic color distribution. The scale stays fixed during playback but can change between runs. Check its endpoints before comparing colors across simulations.
 

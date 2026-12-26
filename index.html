@@ -36,6 +36,11 @@
     --cool-line: #a680d1;
     --header: #101114;
     --studio: #313237;
+    --analysis-grid: #8caecc0d;
+    --analysis-center: #344355;
+    --analysis-edge: #0e141c;
+    --graphite: #555961;
+    --finish-bronze: #c7a780;
     --studio-mid: #17191e;
     --studio-edge: #0a0b0e;
     --telemetry: #141519;
@@ -558,24 +563,42 @@
   .c-open { color: var(--straw-strong); font-weight: 600; }
 
   /* ---------- Galeri ---------- */
-  .gallery-page { display: flex; flex-direction: column; }
-  .gallery-page .page-heading, .gallery-layout { width: 100%; max-width: 1320px; margin-inline: auto; }
-  .gallery-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 14px; flex: 1; min-height: 0; }
+  .gallery-page { display: flex; flex-direction: column; padding:18px 3vw 26px; }
+  .gallery-page .page-heading, .gallery-layout { width:100%; max-width:1640px; margin-inline:auto; }
+  .gallery-page .page-heading { margin-bottom:16px; }
+  .gallery-page .page-heading h2 { font:500 23px var(--font-mono); }
+  .gallery-open { padding:12px 18px; background:var(--straw); color:var(--steel-950); text-decoration:none; border-radius:var(--radius-sm); font-weight:600; }
+  .gallery-open:focus-visible,.finishes button:focus-visible { outline:2px solid var(--temper-blue); outline-offset:3px; }
+  .gallery-caption { position:absolute; z-index:3; top:26px; left:28px; max-width:70%; pointer-events:none; }
+  .gallery-caption h3 { font:27px var(--font-mono); margin:8px 0; }
+  .gallery-caption p { font-size:14px; color:var(--text-muted); margin:0; }
+  #galleryIndex,.gallery-label { font:12px var(--font-mono); letter-spacing:1.5px; color:var(--temper-blue); text-transform:uppercase; }
+  .gallery-label { display:block; margin:8px 0 14px; }
+  .finishes { position:absolute; top:18px; right:17px; display:flex; flex-direction:column; align-items:end; z-index:4; }
+  .finishes button { padding:6px; border:0; background:none; }
+  .finishes button::before { content:""; display:block; width:29px; height:29px; border-radius:50%; border:3px solid var(--steel-900); box-shadow:0 0 0 1px var(--text-faint); background:linear-gradient(135deg,var(--finish-bronze) 50%,var(--steel-800) 50%); }
+  .finishes button:nth-child(2)::before { background:linear-gradient(135deg,var(--graphite),var(--steel-950)); }
+  .finishes button:nth-child(3)::before { background:linear-gradient(135deg,var(--finish-bronze),var(--heat-line)); }
+  .finishes button[aria-pressed=true]::before { box-shadow:0 0 0 2px var(--straw); }
+  #finishName { font-size:13px; margin:4px 6px; }
+  .gallery-layout { display: grid; grid-template-columns: clamp(260px,22vw,310px) minmax(0, 1fr); gap: 16px; flex: 1; min-height: 0; }
   .gallery-list { display: grid; align-content: start; gap: 8px; }
-  .gallery-list .weapon-card { padding: 12px; grid-template-columns: 76px 1fr; }
+  .gallery-list .weapon-card { padding:10px; min-height:68px; border-radius:2px; grid-template-columns: 76px 1fr; }
   .gallery-list .weapon-card svg { height: 36px; grid-row: span 2; }
-  .gallery-specs { margin-top: 6px; padding: 14px; background: var(--steel-900); border-radius: var(--radius-md); font-size: 13px; color: var(--text-muted); }
-  .gallery-specs dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+  .gallery-specs { margin-top:16px; padding:18px; background: var(--steel-900); border-radius: var(--radius-md); font-size: 13px; color: var(--text-muted); }
+  .gallery-specs dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap:13px 14px; }
   .gallery-specs dt { color: var(--text-faint); }
-  .gallery-specs dd { margin: 0; text-align: right; color: var(--text); }
+  .gallery-specs dd { font-family:var(--font-mono); margin: 0; text-align: right; color: var(--text); }
   .gallery-stage {
     position: relative;
-    min-height: 460px;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: radial-gradient(ellipse at 48% 42%,var(--studio),var(--steel-950) 80%);
+    min-height:460px; border:1px solid var(--steel-700); border-radius:2px;
+    overflow:hidden;
+    background:linear-gradient(var(--analysis-grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--analysis-grid) 1px,transparent 1px),
+      radial-gradient(ellipse,var(--analysis-center),var(--analysis-edge) 75%);
+    background-size:38px 38px,38px 38px,100% 100%;
   }
-  .gallery-stage canvas#glCanvas { position: absolute; inset: 0; }
+  .gallery-stage canvas#glCanvas { filter:brightness(1.19) contrast(1.04); position: absolute; inset: 0; }
   .gallery-stage .stage-hint { position: absolute; left: 14px; bottom: 12px; font-size: 12.5px; color: var(--text-faint); pointer-events: none; z-index: 4; }
   .gallery-stage .stage-actions { position: absolute; right: 12px; bottom: 10px; display: flex; gap: 8px; z-index: 4; }
 
@@ -830,7 +853,16 @@
     #timeScrubber { grid-column:1/3; height:25px; }
     .time-readout { grid-column:1/3; text-align:center; font-size:13px; }
     .gallery-layout { grid-template-columns:minmax(0,1fr); }
-    .gallery-stage { min-height:310px; grid-row:1; }
+    .gallery-stage { min-height:390px; grid-row:1; }
+    .gallery-layout { flex:none; }
+    .gallery-caption { top:14px; left:14px; max-width:94%; }
+    .gallery-caption h3 { font-size:19px; margin:5px 0; }
+    .gallery-caption p { font-size:12px; }
+    .gallery-page .page-heading { gap:6px; margin-bottom:10px; }
+    .gallery-page .page-heading h2 { font-size:17px; }
+    .gallery-open { padding:11px 9px; font-size:13px; }
+    .finishes { inset:auto 10px 60px; flex-direction:row; align-items:center; justify-content:center; }
+    #galleryIndex { letter-spacing:0; }
     .gallery-stage .stage-hint { display:none; }
     .gallery-stage .stage-actions { inset:auto 10px 8px; }
     .gallery-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -1438,13 +1470,12 @@
 
   <main id="page-galeri" class="gallery-page" aria-labelledby="galleryTitle" hidden>
     <div class="page-heading">
-      <div>
-        <h2 id="galleryTitle">Galeri</h2>
-        <p>Dört silah profilinin dış görünüşü. Simülasyondaki model aynı parametrelerle çiziliyor: namlu boyu veya çap değişince burada da değişir.</p>
-      </div>
+      <h2 id="galleryTitle">3B Galeri</h2>
+      <a class="gallery-open" href="#simulasyon">Simülasyonda aç →</a>
     </div>
     <div class="gallery-layout">
       <div>
+        <span class="gallery-label">Profil seçimi</span>
         <div class="gallery-list" role="radiogroup" aria-label="Galeri profili">
           <button class="weapon-card gallery-card" type="button" role="radio" aria-checked="false" data-gallery="smg9">
             <svg viewBox="0 0 120 30" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><path d="M8 13h3v-2h6v1h31l1-2h4v2h9v3H60v2h-6v11h-5V17h-5l-3 8h-6l2-8H22v-1h-5v-2h-6v2H8z" fill="currentColor"/></svg>
@@ -1470,6 +1501,17 @@
         <div class="gallery-specs" id="gallerySpecs"></div>
       </div>
       <div class="gallery-stage" id="galleryStage">
+        <div class="gallery-caption">
+          <span id="galleryIndex"></span>
+          <h3 id="galleryModel"></h3>
+          <p>Şematik dış model · Genel fizik profili</p>
+        </div>
+        <div class="finishes" role="group" aria-label="Yüzey görünümü">
+          <button type="button" title="Çift ton" aria-label="Çift ton" aria-pressed="true"></button>
+          <button type="button" title="Grafit" aria-label="Grafit" aria-pressed="false"></button>
+          <button type="button" title="Bronz" aria-label="Bronz" aria-pressed="false"></button>
+          <span id="finishName">Çift ton</span>
+        </div>
         <span class="stage-hint">Sürükle: döndür, tekerlek: yakınlaştır</span>
         <div class="stage-actions">
           <button id="btnTurntable" type="button" class="cad-pill-btn active">Otomatik dönüş</button>
@@ -1746,7 +1788,11 @@
       "Sürükle: döndür, tekerlek: yakınlaştır, sağ tık: kaydır": "Drag: rotate, wheel: zoom, right-click: pan",
       "Sürükle: döndür, tekerlek: yakınlaştır": "Drag: rotate, wheel: zoom",
       "Galeri": "Gallery",
-      "Dört silah profilinin dış görünüşü. Simülasyondaki model aynı parametrelerle çiziliyor: namlu boyu veya çap değişince burada da değişir.": "Exterior views of the four weapon profiles. The model is drawn from the same parameters as the simulation, so barrel length or bore changes show here too.",
+      "Simülasyonda aç →": "Open in simulation →",
+      "Profil seçimi": "Profile selection",
+      "Şematik dış model · Genel fizik profili": "Schematic exterior · Generic physics profile",
+      "Yüzey görünümü": "Surface finish",
+      "Çift ton": "Two-tone", "Grafit": "Graphite", "Bronz": "Bronze",
       "Otomatik dönüş": "Auto-rotate",
       "İç yapıyı göster": "Show internals",
       "Tekrar": "Replay"
@@ -3205,6 +3251,7 @@
       uniform float uAlpha;
       uniform float uSectionHatch;
       uniform float uThermalMode;
+      uniform float uFinish;
       uniform float uThermalTemp;
       uniform vec2 uWindow;
       uniform vec2 uFlash;
@@ -3343,6 +3390,10 @@
         }
 
         vec3 albedo = pow(uColor, vec3(2.2));
+        if (uFinish > 0.5 && uGrain > 0.5) {
+          float value = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+          albedo = value * (uFinish < 1.5 ? vec3(0.88, 0.93, 1.02) : vec3(1.75, 1.13, 0.68));
+        }
         float rough = clamp(uRoughness, 0.04, 1.0);
         float metal = uMetallic;
 
@@ -4604,6 +4655,7 @@
     gl.uniform1f(gl.getUniformLocation(progLit, 'uAlpha'), opts.alpha ?? 1.0);
     gl.uniform1f(gl.getUniformLocation(progLit, 'uSectionHatch'), opts.sectionHatch ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(progLit, 'uThermalMode'), viewState.thermal ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(progLit, 'uFinish'), viewState.cutaway ? 0 : galleryState.finish);
     if (viewState.thermal) gl.uniform2f(gl.getUniformLocation(progLit, 'uWindow'), thermalMin, thermalMax);
     gl.uniform1f(gl.getUniformLocation(progLit, 'uThermalTemp'), opts.temp ?? 26.0);
     gl.uniform1f(gl.getUniformLocation(progLit, 'uBarrelLen'), opts.barrelLen ?? 4.0);
@@ -6003,6 +6055,7 @@
     const width = span * (0.98 + 0.92 * side);
     const height = (3.55 + Math.abs(angle * Math.sin(viewState.pitch)) * span) * 1.72;
     viewState.distance = Math.max(width / Math.max(0.3, aspect), height) + 0.64 * near;
+    if (gallery) viewState.distance *= aspect > 1 ? 0.86 : 0.95;
     viewState.panX += angle * span * span * 0.19 / viewState.distance;
     if (Math.abs(viewState.pitch) > 1.25) {
       viewState.distance += 1.7;
@@ -6586,6 +6639,12 @@
   });
 
   function updateGallerySpecs() {
+    const cards = Array.from(document.querySelectorAll('[data-gallery]'));
+    const index = cards.findIndex(card => card.dataset.gallery === presetSel.value);
+    if (index >= 0) {
+      byId('galleryModel').textContent = cards[index].querySelector('.wc-name').textContent;
+      byId('galleryIndex').textContent = T('Profil ', 'Profile ') + String(index+1).padStart(2,'0') + ' / 04 · ' + params.d.toFixed(2) + ' mm';
+    }
     const box = document.getElementById('gallerySpecs');
     if (!box || !simResult) return;
     const s = simResult.summary;
@@ -6626,7 +6685,14 @@
   function paintAllRanges() { document.querySelectorAll('input[type="range"]').forEach(paintRange); }
 
   // ---- Galeri: aynı WebGL tuvali galeri sahnesine taşınır ----
-  const galleryState = { turntable: !reduced.matches, dragging: false, saved: null };
+  const galleryState = { turntable:false, dragging:false, saved:null, finish:0 };
+  const finishes = document.querySelectorAll('.finishes button');
+  finishes.forEach((button, i) => button.addEventListener('click', () => {
+    galleryState.finish = i;
+    finishes.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    byId('finishName').textContent = button.title;
+    redrawView();
+  }));
   byId('btnTurntable').classList.toggle('active',galleryState.turntable);
   reduced.addEventListener('change', () => {
     if (!reduced.matches) return;
