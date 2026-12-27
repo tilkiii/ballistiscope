@@ -11,18 +11,20 @@
 
 
   :root {
-    --steel-950: #08090b;
-    --steel-900: #111215;
-    --steel-850: #191a1e;
-    --steel-800: #202226;
-    --steel-700: #34353b;
+    --steel-950: #0b0f14;
+    --steel-900: #14191f;
+    --steel-850: #1b222a;
+    --steel-800: #222b35;
+    --steel-700: #35404b;
     --steel-600: #737784;
-    --text: #f3f5fa;
-    --text-muted: #bcbec7;
-    --text-faint: #afb4c0;
-    --straw: #ffd074;
-    --straw-strong: var(--straw);
-    --straw-soft: #ffd0741c;
+    --text: #f1f5f9;
+    --text-muted: #c7cfd9;
+    --text-faint: #afbbc9;
+    --logo: #e2e8ef;
+    --pressure: #ffd074;
+    --straw: #9ac6ff;
+    --straw-strong: #bddcff;
+    --straw-soft: #92bdff18;
     --bronze: #eca574;
     --purple: #c4a0eb;
     --temper-blue: #83afff;
@@ -34,18 +36,18 @@
     --danger-soft: #ff948822;
     --heat-line: #ce824d;
     --cool-line: #a680d1;
-    --header: #101114;
-    --studio: #313237;
+    --header: #10151b;
+    --studio: #3c4652;
     --analysis-grid: #8caecc0d;
-    --analysis-center: #344355;
-    --analysis-edge: #0e141c;
+    --analysis-center: #38414c;
+    --analysis-edge: #10161d;
     --graphite: #555961;
     --finish-bronze: #c7a780;
-    --studio-mid: #17191e;
-    --studio-edge: #0a0b0e;
-    --telemetry: #141519;
-    --plot: #0b0c0f;
-    --grid: #2b2d33;
+    --studio-mid: #222b35;
+    --studio-edge: #11161d;
+    --telemetry: #121820;
+    --plot: #0e141a;
+    --grid: #293541;
     --plot-line: #464954;
     --axis: #8690a466;
     --cursor: #e6edf5bb;
@@ -66,12 +68,11 @@
     --gas1: #f2470d;
     --gas2: #ffb324;
     --gas3: #fffacc;
-    --temper-gradient: linear-gradient(90deg, var(--straw), var(--heat-line), var(--cool-line), var(--temper-blue));
-    --radius-lg: 8px;
-    --radius-md: 6px;
-    --radius-sm: 5px;
-    --font-sans: Bahnschrift, "Segoe UI", system-ui, sans-serif;
-    --font-mono: Consolas, ui-monospace, monospace;
+    --radius-lg: 5px;
+    --radius-md: 4px;
+    --radius-sm: 4px;
+    --font-sans: "Segoe UI", system-ui, sans-serif;
+    --font-mono: Consolas,monospace;
     --ease-out: cubic-bezier(.2,.8,.2,1);
     color-scheme: dark;
   }
@@ -116,21 +117,9 @@
     height: 74px;
     background: var(--header);
   }
-  header.topbar::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: var(--temper-gradient);
-    opacity: .85;
-    display: block;
-    height: 2px;
-  }
   .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
   .brand-mark { flex: none; width: 54px; height: 50px; color: var(--straw); }
   .brand h1 { margin: 0; letter-spacing: .01em; white-space: nowrap; font-size: 22px; font-stretch: normal; line-height: 1.2; font-weight: 600; }
-  .brand-tag { margin: 0; color: var(--text-muted); white-space: nowrap; display: block; font-size: 12px; margin-top: 2px; }
 
   .route-nav { display: flex; align-items: center; gap: 10px; }
   .route-nav a {
@@ -145,17 +134,6 @@
   }
   .route-nav a:hover { color: var(--text); background: var(--steel-850); }
   .route-nav a[aria-current="page"] { color: var(--straw); background: var(--straw-soft); }
-  .route-nav a[aria-current="page"]::after {
-    content: "";
-    position: absolute;
-    left: 14px;
-    right: 14px;
-    bottom: 2px;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--straw);
-    display: none;
-  }
   .lang-btn { min-width: 42px; font-weight: 600; background: transparent; padding: 8px 12px; color: var(--text-muted); margin-left: 42px; }
 
   /* ---------- Genel kontroller ---------- */
@@ -630,11 +608,7 @@
 
   /* ---------- Açılış ---------- */
   .boot .sidebar, .boot .top-controls, .boot .hud-box, .boot .cad-toolbar, .boot .playback-dock { opacity: 0; }
-  .booted .sidebar { animation: rise .6s var(--ease-out) .05s both; }
-  .booted .top-controls { animation: rise .6s var(--ease-out) .15s both; }
-  .booted .cad-toolbar, .booted .hud-box { animation: rise .6s var(--ease-out) .9s both; }
-  .booted .playback-dock { animation: rise .6s var(--ease-out) 1.05s both; }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition-duration: .001ms !important; }
@@ -704,11 +678,6 @@
   .side-heading,.ctrl-label,.kpi-label { text-transform: uppercase; letter-spacing: .11em; font-weight: 500; font-size: 12px; }
   #hudXb { color: var(--purple); }
   #hudF { color: var(--bronze); }
-  .kpi-card:before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--stripe,var(--straw)); }
-  .kpi-card:nth-child(1) { --stripe: var(--temper-blue); }
-  .kpi-card:nth-child(3) { --stripe: var(--purple); }
-  .kpi-card:nth-child(4) { --stripe: var(--bronze); }
-  .kpi-card:nth-child(5) { --stripe: var(--ok); }
   canvas:focus-visible, .weapon-card:focus-visible, .tab-btn:focus-visible { outline-offset: -3px; }
   .sidebar .side-block { padding: 15px 17px 10px; }
   #resetProfile { margin-left: auto; padding: 6px 10px; background: none; color: var(--straw); font-size: 13px; }
@@ -792,7 +761,6 @@
     .param-tab { font-size:12px; }
   }
   @media (max-width:1100px) {
-    .brand-tag { display:none; }
     .hud-grid { grid-template-rows:repeat(4,auto); }
     .cad-toolbar { justify-content:center; }
     .kpi-col { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -955,6 +923,128 @@
     .review-grid article:not(.review-type) { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .review-type svg { float:left; width:34%; margin-right:10px; }
   }
+
+  /* Workspace and presentation */
+  body,button,input,select,.brand h1,.page-heading h2,.kpi-num,.scene-name,.tab-btn,.wc-name { font-family: var(--font-sans); font-stretch: normal; font-variant-numeric: tabular-nums; }
+  body .brand-mark { color: var(--logo); width: 44px; height: 42px; }
+  body .brand h1 { font-size: 20px; font-weight: 600; letter-spacing: -.5px; }
+  header.topbar { border-bottom: 1px solid var(--steel-700); background: var(--header); }
+  .side-heading #settingsTitle:before { display: none!important; }
+  .route-nav a[aria-current=page] { background: none; color: var(--straw); border-radius: 0; box-shadow: inset 0 -2px var(--straw); }
+  .route-nav a,.route-nav button { font-weight: 500; font-size: 14px; }
+  #present { display: inline-flex; align-items: center; gap: 6px; padding: 9px 11px; font-size: 13px; }
+  #present svg,#drawer svg { width: 18px; height: 18px; }
+  #drawer { display: flex; align-items: center; gap: 8px; background: none; color: var(--text); padding: 8px; }
+  body :focus-visible { outline: 2px solid var(--straw); outline-offset: 2px; }
+  body .kpi-card, body .charts-col, body .sidebar, body .main-stage { border: none; box-shadow: none; border-radius: 0; }
+  body .side-heading, body .kpi-label, body .ctrl-label, body .gallery-label,#galleryIndex, body .hud-k { letter-spacing: 0; text-transform: none; font-size: 14px; }
+  .weapon-picker .weapon-card,.gallery-list .weapon-card { background: none; border: 0; border-bottom: 1px solid var(--steel-700); border-radius: 0; box-shadow: none; }
+  .weapon-picker .weapon-card[aria-checked=true],.gallery-list .weapon-card[aria-checked=true] { background: var(--straw-soft); box-shadow: inset 2px 0 var(--straw); }
+  body .weapon-picker { gap: 0; }
+  body .hud-v, body #liveValues .hud-v, body #quickStats strong { color: var(--text); font-variant-numeric: tabular-nums; }
+  body .hud-phase span:first-child { letter-spacing: 0; color: var(--straw); }
+  body .tool-group { background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; }
+  .cad-toolbar .cad-pill-btn { color: var(--text-muted); font-weight: 500; }
+  .cad-toolbar .cad-pill-btn.active { color: var(--straw); background: var(--straw-soft); }
+  body .scene-name { border: none; padding: 0; font-weight: 500; }
+  body .kpi-col { gap: 0; }
+  body .kpi-card { background: none; border-left: 1px solid var(--steel-700); padding: 12px 16px; }
+  body .kpi-label { font-weight: 500; }
+  body .kpi-num { font-size: 29px; font-weight: 500; }
+  body .charts-col { background: none; padding: 0; }
+  body .page-actions button:not(:last-child) { background: none; color: var(--text-muted); border-color: transparent; }
+  body .page-actions button:last-child { background: var(--steel-800); }
+  body .tab-btn { font-weight: 500; }
+  body .tab-btn.active { background: none; border-radius: 0; box-shadow: inset 0 -2px var(--straw); }
+  body .gallery-stage { border-color: var(--steel-700); }
+  body .gallery-caption h3 { font-family: var(--font-sans); }
+  body .gallery-label,#galleryIndex { color: var(--straw); }
+  body .gallery-open { color: var(--steel-950); }
+  body .evidence { color: var(--straw); font-size: 13px; }
+  body .btn-primary { color: var(--steel-950); font-weight: 600; }
+  body.showcase .scene-name { font-family: Georgia,serif; letter-spacing: -.035em; font-weight: 400; }
+  @media(min-width:901px) {
+    header.topbar { height: 68px; padding: 0 22px; gap: 8px; }
+    body .workspace { padding: 0; gap: 0; grid-template-columns: clamp(314px,24vw,380px) minmax(0,1fr); }
+    body .sidebar { background: var(--steel-900); border-right: 1px solid var(--steel-700); }
+    body .main-stage { background: var(--steel-950); }
+    body .top-controls { padding: 10px 16px; gap: 10px; background: var(--header); }
+    body .cad-toolbar { margin: 9px 12px 0; }
+    body .hud-v { font-size: 17px; }
+    body .scene-name { left: 28px; top: 22px; font-size: 25px; }
+    body .viewport-wrap #glCanvas { filter: brightness(1.12); }
+    body .viewport-wrap.thermal-view #glCanvas { filter: none; }
+    body .page-heading h2 { font-size: 29px; }
+    body .results-page { padding: 24px 32px; }
+    body .gallery-stage { background: radial-gradient(ellipse,var(--analysis-center),var(--analysis-edge) 76%); }
+    body.showcase .scene-name { font-size: clamp(32px,3vw,48px); left: 3%; top: 4%; }
+    body.showcase .scene-name small { font-family: var(--font-sans); font-size: 15px; }
+    body.showcase .viewport-wrap:not(.thermal-view) { background: radial-gradient(ellipse at 50% 48%,var(--studio),var(--studio-mid) 48%,var(--studio-edge) 81%); }
+    body.folded .workspace,body.showcase .workspace { grid-template-columns: minmax(0,1fr); }
+    body.folded .sidebar,body.showcase .sidebar { display: none; }
+    body.showcase .top-controls,body.showcase .viewport-hint,body.showcase .cad-toolbar,body.showcase .route-nav { display: none; }
+    body.showcase .main-stage { grid-template-rows: minmax(0,1fr); }
+    body.showcase .viewport-wrap { grid-template-rows: 0 minmax(0,1fr) auto auto; }
+    body.showcase .hud-v { font-size: 23px; }
+  }
+  @media(min-width:1150px) {
+    body .telemetry-pane { grid-template-columns: minmax(0,1fr) 275px; grid-template-rows: 1fr; gap: 26px; border-top: 1px solid var(--steel-700); padding-top: 16px; }
+    body .charts-col { grid-area: 1/1; }
+    body .kpi-col { display: flex; flex-direction: column; justify-content: space-between; border-left: 1px solid var(--steel-700); padding-left: 20px; }
+    body .kpi-card { border: 0; border-bottom: 1px solid var(--steel-700); padding: 10px 0; }
+  }
+  @media(max-width:900px) {
+    #drawer,#present { display: none; }
+    header.topbar { gap: 8px 2px; }
+    body .route-nav { width: 100%; margin: 0; justify-content: space-around; }
+    body .lang-btn { right: 12px; top: 11px; }
+    body .brand-mark { width: 31px; height: 34px; }
+    body .brand h1 { font-size: 17px; }
+    body .route-nav a { font-size: 13px; }
+    body .scene-name { font-size: 17px; }
+    body .kpi-card { padding: 10px 7px; border: 0; border-bottom: 1px solid var(--steel-700); }
+    body .kpi-num { font-size: 23px; }
+    body .kpi-label { font-size: 13px; }
+    body .kpi-col { gap: 6px; }
+    body .hud-k { font-size: 12px; }
+    body.showcase .scene-name { font-size: 21px; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    @keyframes enterPanel { from {opacity: .25; transform: translateY(4px)}to {opacity: 1; transform: none} }
+    @keyframes markPanel { from {opacity: 0; transform: translateX(-6px)}to {opacity: 1; transform: none} }
+    @keyframes drawPanel { from {clip-path: inset(0 100% 0 0)}to {clip-path: inset(0)} }
+    @keyframes selectPanel { from {background-color: var(--steel-700)} }
+    body .brand-mark { animation: markPanel .48s ease-out; }
+    body .app-shell>:not(header):not([hidden]) { animation: enterPanel .24s ease-out; }
+    body .charts-col canvas { animation: drawPanel .55s ease-out; }
+    body .weapon-card[aria-checked=true], body .param-panel:not([hidden]) { animation: selectPanel .3s ease-out; }
+    body button, body a { transition: background-color .16s,color .16s,box-shadow .18s,transform .12s; }
+    body button:active { transform: translateY(1px); }
+  }
+  @media(min-width:901px) {
+    .route-nav { margin-left: auto; }
+    body.showcase { --steel-950: #0e0e0e;
+      --steel-900: #171715;
+      --steel-850: #22211f;
+      --steel-700: #403d37;
+      --header: #111110;
+      --straw: #e3c897;
+      --straw-strong: #fee2b0;
+      --straw-soft: #eac38e15;
+      --text: #f6f4ef;
+      --text-muted: #d1ccc3;
+      --text-faint: #bcb7ae;
+      --telemetry: #151514;
+      --logo: #dbbf90;
+      --plot: #101010;
+      --grid: #34312e;
+      --studio: #45423f;
+      --studio-mid: #232220;
+      --studio-edge: #111110; }
+    body.showcase .workspace { padding: 0 2vw 14px; }
+    body.showcase #present { margin-left: auto; }
+    body.showcase .hud-phase { border: 0; }
+  }
 </style>
 </head>
 <body class="boot">
@@ -967,10 +1057,7 @@
         <path d="M536 351H656L661 359H799V352H752L761 345H792V326H761V304H806V295H822V304H881V326H842V345H1031L1038 337H1048L1053 359H1119V356H1171V379H1119V375H1054L1049 388H997Q981 353 943 388H860L845 392V414L792 422V397Q786 388 719 388L712 378H657L654 388H621L554 432Q536 414 536 351ZM559 377L563 413L615 377ZM809 327V335H826V327ZM872 354V361H910V354ZM920 354V361H953V354ZM960 354V361H991V354ZM999 354V361H1038V354ZM872 369V376H928V369ZM998 369V376H1038V369ZM1134 362V373H1165V362ZM797 430L843 422L859 488L815 502Z"/>
         <path d="M424 445Q422 360 485 362Q538 359 569 455L559 481Q639 447 692 404Q717 384 779 399Q794 413 757 415Q789 466 719 449L577 548Q490 515 468 464Q527 536 580 562L648 499Q629 575 687 661Q725 726 718 818L694 766Q685 887 744 1053Q751 1071 780 1073Q816 1079 815 1110L798 1111Q796 1090 784 1085Q794 1097 793 1111H778Q777 1094 759 1085Q772 1096 770 1112Q710 1118 697 1096Q678 1004 622 937L635 958L618 899Q655 838 587 765L613 680Q557 786 468 889Q425 985 421 1079Q451 1086 454 1120H437Q436 1100 420 1091Q431 1105 431 1123H406Q405 1100 391 1094Q400 1114 396 1123Q339 1125 365 1087L419 919L396 947L409 906L394 914Q454 847 459 756L447 777L493 680L446 690Q565 582 443 453L438 427ZM568 440L619 407L652 426L580 455ZM672 493L721 462L770 469L784 448L805 495L755 523ZM856 426L921 392Q931 364 944 399Q955 354 966 391Q987 360 986 395Q979 417 928 426L869 475Z"/>
       </svg>
-      <div>
-        <h1>BallistiScope</h1>
-        <p class="brand-tag">Namlu içinden hedefe kadar balistik simülasyon</p>
-      </div>
+      <h1>BallistiScope</h1>
     </div>
 
     <nav class="route-nav" aria-label="Ana menü">
@@ -979,10 +1066,14 @@
       <a href="#galeri">3B Galeri</a>
       <button id="btnLang" class="lang-btn" type="button" aria-label="Dil / Language" title="Türkçe / English">EN</button>
     </nav>
+    <button type="button" id="present" aria-pressed="false" aria-keyshortcuts="Escape" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15"/></svg>
+      <span></span>
+    </button>
   </header>
 
   <div class="workspace" id="page-simulasyon">
-    <aside class="sidebar" aria-labelledby="settingsTitle">
+    <aside id="settingsPanel" class="sidebar" aria-labelledby="settingsTitle">
       <div class="side-block">
         <div class="side-heading"><span id="settingsTitle">Silah</span><button id="resetProfile" type="button"></button></div>
         <div class="weapon-picker" role="radiogroup" aria-label="Silah profili">
@@ -1284,6 +1375,10 @@
 
     <main class="main-stage" aria-label="Simülasyon">
       <div class="top-controls">
+        <button type="button" id="drawer" aria-expanded="true" aria-controls="settingsPanel">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4H21V20H3ZM10 4V20"/></svg>
+          <span></span>
+        </button>
         <select id="presetSelect" class="sr-only" tabindex="-1" aria-label="Simülasyon profili" title="Hazır Mühendislik Tasarım Profili">
           <option value="smg9">1. Kompakt Hafif (9mm / 180 mm)</option>
           <option value="rifle556" selected>2. Standart Piyade (5.56mm / 406 mm)</option>
@@ -1584,7 +1679,7 @@
   const ink = {
     text: color('text'),
     cursor: color('cursor'),
-    straw: color('straw'),
+    straw: color('pressure'),
     panel: color('steel-900'),
     line: color('plot-line'),
     velocity: color('temper-blue'),
@@ -6599,6 +6694,47 @@
     requestAnimationFrame(tick);
   }
 
+  const present = byId('present'), drawer = byId('drawer');
+  const desktop = matchMedia('(min-width: 901px)');
+  function updateWorkspaceLabels() {
+    const folded = document.body.classList.contains('folded');
+    const presenting = document.body.classList.contains('showcase');
+    drawer.setAttribute('aria-expanded', String(!folded));
+    drawer.title = folded ? T('Ayarları göster', 'Show settings') : T('Ayarları gizle', 'Hide settings');
+    drawer.setAttribute('aria-label', drawer.title);
+    drawer.querySelector('span').textContent = folded ? T('Ayarlar', 'Settings') : '';
+    present.setAttribute('aria-pressed', String(presenting));
+    present.querySelector('span').textContent = presenting ? T('Sunumu kapat', 'Exit presentation') : T('Sunum', 'Present');
+  }
+  function refreshWorkspace() {
+    updateWorkspaceLabels();
+    if (!byId('page-simulasyon').hidden) {
+      redrawView();
+      if (!reduced.matches) document.querySelector('.main-stage').animate(
+        [{ opacity: 0.7, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 250, easing: 'ease-out' }
+      );
+    }
+  }
+  function setPresentation(on) {
+    if (on === document.body.classList.contains('showcase')) return;
+    document.body.classList.toggle('showcase', on);
+    refreshWorkspace();
+  }
+  drawer.addEventListener('click', () => {
+    document.body.classList.toggle('folded');
+    refreshWorkspace();
+  });
+  present.addEventListener('click', () => setPresentation(!document.body.classList.contains('showcase')));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('showcase')) {
+      setPresentation(false);
+      present.focus();
+    }
+  });
+  desktop.addEventListener('change', () => setPresentation(false));
+
+
   const pageLinks = [...document.querySelectorAll('.route-nav a')];
   function updatePage() {
     const activeLink = pageLinks.find(link => link.hash === location.hash) || pageLinks[0];
@@ -6608,6 +6744,8 @@
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
+    present.hidden = activeLink.hash !== '#simulasyon';
+    if (present.hidden) setPresentation(false);
     if (activeLink.hash === '#galeri') enterGallery(); else leaveGallery();
     if (window.innerWidth <= 900) window.scrollTo(0, 0);
     const selected = document.getElementById('presetSelect').selectedOptions[0];
@@ -6633,6 +6771,9 @@
     presetSel.value = key;
     presetSel.dispatchEvent(new Event('change'));
     syncWeaponCards();
+    if (!reduced.matches) glCanvas.animate(
+      [{ opacity: 0.55 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }
+    );
   }
   document.querySelectorAll('[data-preset],[data-gallery]').forEach(card => {
     card.addEventListener('click', () => choosePreset(card.dataset.preset || card.dataset.gallery));
@@ -6746,6 +6887,7 @@
     LANG = LANG === 'en' ? 'tr' : 'en';
     try { localStorage.setItem('balistikcad-lang', LANG); } catch (e) { /* depolama kapalı olabilir */ }
     translateStatic();
+    updateWorkspaceLabels();
     syncSlidersFromParams();
     recomputeAll(false);
     if (document.getElementById('testModal').classList.contains('visible')) showTestModal();
@@ -6758,6 +6900,7 @@
   }
   initWebGL();
   translateStatic();
+  updateWorkspaceLabels();
   frameCamera();
   syncSlidersFromParams();
   updatePage();

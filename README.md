@@ -4,7 +4,7 @@ BallistiScope is an open-source physics simulator that runs in a web browser. It
 
 [Open the simulator](https://tilkiii.github.io/ballistiscope/?lang=en) · [Open in Turkish](https://tilkiii.github.io/ballistiscope/?lang=tr)
 
-![Cutaway view with gas pressure and velocity traces in the Tempered Steel theme](docs/hero_cutaway.jpg)
+![Simulation workspace showing a cutaway with synchronized pressure and velocity traces](docs/hero_cutaway.jpg)
 
 ## Getting started
 
@@ -17,6 +17,8 @@ To run BallistiScope offline, download [`index.html`](index.html) and open it in
 | 3D Gallery | Select a profile, rotate the model and choose a two-tone, graphite or bronze finish. Use `Show internals` for a cutaway or `Open in simulation` to continue with the selected profile. |
 
 Select the method label on any Results card to see the assumptions behind that quantity, the atmospheric validity range and the current drag model.
+
+On desktop, use the panel button to hide or restore settings. Select `Present` to expand the 3D view, keep the live readings and use the playback controls. Press `Esc` or select `Exit presentation` to return to the previous layout. Playback continues when you switch views.
 
 The settings panel shows muzzle velocity, energy, and peak pressure. Select `?` for a short explanation of a parameter. A dot marks each modified setting and its tab. Choose `Reset profile` to restore the selected profile’s defaults.
 
