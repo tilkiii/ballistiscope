@@ -28,6 +28,8 @@ On a phone, drag with one finger to rotate, pinch to zoom, and swipe outside the
 
 `Section` reveals the interior of the model. `Side Section` moves the camera to a side view. Use both controls together for a side-on cutaway. You can toggle labels, wireframe, and thermal rendering independently.
 
+Use `Exterior` in Simulation or 3D Gallery to switch between Standard and a second schematic design. The alternatives are Contour (compact), Heritage (infantry), Slate (support) and Dune (precision). Each profile keeps its selection while the page is open. Changing the exterior leaves the physics settings and results unchanged.
+
 The gallery finish carries over to the exterior view in Simulation. It affects appearance only. Cutaway and thermal views retain their own colors.
 
 The thermal view maps simulated temperatures to a schematic color distribution. The scale stays fixed during playback but can change between runs. Check its endpoints before comparing colors across simulations.

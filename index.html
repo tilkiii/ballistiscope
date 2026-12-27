@@ -1045,6 +1045,13 @@
     body.showcase #present { margin-left: auto; }
     body.showcase .hud-phase { border: 0; }
   }
+  .look { display:flex; align-items:center; gap:4px; margin:12px 0 0; }
+  #page-galeri .look { margin:0 0 14px; }
+  .look span { color:var(--text-muted); font-size:13px; margin-right:auto; }
+  .look button { font-size:13px; padding:9px 12px; background:transparent; border:1px solid var(--steel-700); }
+  .look [aria-pressed=true] { color:var(--straw); background:var(--straw-soft); border-color:var(--straw); }
+  .look button:focus-visible { outline:2px solid var(--straw); outline-offset:2px; }
+  @media(max-width:900px) { .look button { min-height:42px; } }
 </style>
 </head>
 <body class="boot">
@@ -3505,6 +3512,13 @@
           float grain = vnoise(vLocalPos * 114.0) - 0.5;
           float mottling = vnoise(vLocalPos * 15.0) - 0.5;
           float rubber = smoothstep(0.83, 0.93, rough);
+          if (uGrain < 0.9) {
+            vec3 fibre = vLocalPos * vec3(1.5, 42.0, 38.0);
+            fibre.y += 2.4 * vnoise(vLocalPos * 1.7);
+            float rings = vnoise(fibre) * 0.7 + vnoise(fibre * 2.8) * 0.3;
+            albedo *= 0.51 + 1.06 * rings;
+            rough = 0.52 + 0.15 * rings;
+          }
           vec3 slope = vec3(grain, vnoise(vLocalPos * 114.0 + 4.3) - 0.5, mottling);
           N = normalize(N + slope * 0.13);
           rough = clamp(rough + grain * 0.12 + mottling * 0.05, 0.45, 1.0);
@@ -3959,12 +3973,24 @@
     lmg762:   { stock: 'fixed',     stockLen: 2.85, hand: 'heavy',  optic: 'irons',   bipod: true,  polymer: [0.19, 0.20, 0.16] },
     dmr762:   { stock: 'precision', stockLen: 3.05, hand: 'long',   optic: 'scope',   bipod: false, polymer: [0.40, 0.34, 0.26] }
   };
+  // Exterior choices are independent of the simulation parameters.
+  const exteriorChoice = new Set();
+  const exteriorStyles = {
+    smg9:     { name:'Contour', stock:'adjust', stockLen:2.55, optic:'reddot', polymer:[0.19,0.245,0.275] },
+    rifle556: { name:'Heritage', stock:'fixed', hand:'short', optic:'irons', polymer:[0.38,0.22,0.135] },
+    lmg762:   { name:'Slate', stock:'adjust', hand:'long', optic:'reddot', polymer:[0.21,0.245,0.27] },
+    dmr762:   { name:'Dune', stock:'adjust', hand:'heavy', bipod:true, polymer:[0.46,0.38,0.25] }
+  };
+  function exteriorStyle(family) {
+    const base = FURNITURE_STYLE[family];
+    return exteriorChoice.has(family) ? { ...base, ...exteriorStyles[family] } : base;
+  }
   function currentFamily() {
     const sel = document.getElementById('presetSelect');
     return (sel && FURNITURE_STYLE[sel.value]) ? sel.value : 'rifle556';
   }
   function stockBackX(g) {
-    return g.recBack - 0.09 - FURNITURE_STYLE[currentFamily()].stockLen;
+    return g.recBack - 0.09 - exteriorStyle(currentFamily()).stockLen;
   }
 
   // Picatinny rayı: sürekli taban + 10 mm adımlı, yuvarlatılmış dişler (MIL-STD-1913 adımı, görsel ölçek)
@@ -3977,7 +4003,7 @@
   }
 
   function buildFurniture(g, family, cut) {
-    const st = FURNITURE_STYLE[family] || FURNITURE_STYLE.rifle556;
+    const st = exteriorStyle(family);
     const polymer = [], dark = [], glass = [], emissive = [];
     const H = g.recH, recZ = g.recH * 0.80;
     const zc = (w) => cut ? [-w, 0] : [-w, w];
@@ -4075,7 +4101,7 @@
         const u = i / n, y = -H - 0.06 - u * depth, dx = sweep * u * u;
         back.push([mx0 + 0.02 + dx, y]);
       }
-      polymer.push(buildExtrudeZ(curve.concat(back), -0.15, 0.15, 0.05));
+      (st.name === 'Heritage' ? dark : polymer).push(buildExtrudeZ(curve.concat(back), -0.15, 0.15, 0.05));
       for (let i = 2; i < n; i += 2) {
         const u = i / n, y = -H - 0.06 - u * depth, dx = sweep * u * u;
         dark.push(buildBox(mx0 + 0.12 + dx, mx1 - 0.12 + dx, y - 0.012, y + 0.012, 0.148, 0.158));
@@ -4142,7 +4168,7 @@
       const x=-1.88-i*0.022, y=-H-0.49-i*0.09;
       relief(polymer,[[x,y],[x+0.23,y+0.044],[x+0.22,y+0.01],[x,y-0.034]],0.145,0.009,0.004);
     }
-    if (st.stock !== 'wire') {
+    if (st.stock !== 'wire' && st.name !== 'Heritage') {
       const end = sb + (st.stock === 'adjust' ? 1.64 : 1.22);
       relief(dark, [[sb+0.02,0.24],[end-0.07,0.17],[end,0.12],[end,-0.085],[sb+0.02,-0.075]],0.146,0.045,0.02);
       relief(rubber,[[sb,0.28],[sb+0.10,0.24],[sb+0.12,-0.9],[sb,-0.97]],0.144,0.047,0.017);
@@ -4160,7 +4186,7 @@
       }
     }
     // Layered trim around the existing side panels.
-    for (let x=hx0+0.14; x<hx1-0.31; x+=0.345) {
+    if (st.name !== 'Heritage') for (let x=hx0+0.14; x<hx1-0.31; x+=0.345) {
       for (const y of [-0.098,0.092]) {
         const slot = (d) => [[x+d,y],[x+0.04,y+0.056-d],[x+0.23,y+0.056-d],[x+0.27-d,y],
           [x+0.23,y-0.056+d],[x+0.04,y-0.056+d]];
@@ -5076,7 +5102,7 @@
     if (viewState.cutaway) drawLitMesh(cadMeshes.magazine, asmMat, vp, eye, M('anodized', { temp: 26 }));
 
     // Dış gövde: polimer kundak/kabza, eloksal metal parçalar, optik camı
-    drawLitMesh(cadMeshes.furPolymer, asmMat, vp, eye, { color: furnitureColor, metallic: 0.0, roughness: 0.76, grain: 1, temp: 24 });
+    drawLitMesh(cadMeshes.furPolymer, asmMat, vp, eye, { color: furnitureColor, metallic: 0.0, roughness: 0.76, grain: exteriorChoice.has("rifle556") && currentFamily() === "rifle556" ? 0.8 : 1, temp: 24 });
     drawLitMesh(cadMeshes.furDark, asmMat, vp, eye, M('anodized', { temp: 26 }));
     drawLitMesh(cadMeshes.furTrim, asmMat, vp, eye, M('steelDark', { color: [0.40, 0.38, 0.34], roughness: 0.34, temp: 26 }));
     drawLitMesh(cadMeshes.furRubber, asmMat, vp, eye, { color: [0.048, 0.042, 0.039], metallic: 0, roughness: 0.94, grain: 1, temp: 24 });
@@ -6788,11 +6814,40 @@
     card.addEventListener('click', () => choosePreset(card.dataset.preset || card.dataset.gallery));
   });
 
+  const lookGroups = ['.weapon-picker', '.gallery-list'].map(selector => {
+    const group = document.createElement('div');
+    group.className = 'look';
+    group.setAttribute('role','group');
+    group.innerHTML = '<span></span><button type="button"></button><button type="button"></button>';
+    group.querySelectorAll('button').forEach((button, i) => button.onclick = () => {
+      const family = currentFamily();
+      if (exteriorChoice.has(family) === Boolean(i)) return;
+      if (i) exteriorChoice.add(family); else exteriorChoice.delete(family);
+      rebuildCadGeometry();
+      updateGallerySpecs();
+      frameCamera(!byId('page-galeri').hidden);
+      redrawView();
+      if (!reduced.matches) glCanvas.animate([{opacity:0.5},{opacity:1}],{duration:240});
+    });
+    if (selector === '.gallery-list') document.querySelector('.gallery-label').before(group);
+    else document.querySelector(selector).after(group);
+    return group;
+  });
   function updateGallerySpecs() {
+    const family = currentFamily(), alt = exteriorChoice.has(family);
+    const names = [T('Standart','Standard'), exteriorStyles[family].name];
+    for (const group of lookGroups) {
+      group.firstChild.textContent = T('Dış model','Exterior');
+      group.setAttribute('aria-label',T('Şematik dış model','Schematic exterior'));
+      group.querySelectorAll('button').forEach((b, i) => {
+        b.textContent = names[i];
+        b.setAttribute('aria-pressed', String(Boolean(i) === alt));
+      });
+    }
     const cards = Array.from(document.querySelectorAll('[data-gallery]'));
     const index = cards.findIndex(card => card.dataset.gallery === presetSel.value);
     if (index >= 0) {
-      byId('galleryModel').textContent = cards[index].querySelector('.wc-name').textContent;
+      byId('galleryModel').textContent = cards[index].querySelector('.wc-name').textContent + (alt ? ' · ' + names[1] : '');
       byId('galleryIndex').textContent = T('Profil ', 'Profile ') + String(index+1).padStart(2,'0') + ' / 04 · ' + params.d.toFixed(2) + ' mm';
     }
     const box = document.getElementById('gallerySpecs');
