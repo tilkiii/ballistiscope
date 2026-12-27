@@ -1052,7 +1052,18 @@
   .look [aria-pressed=true] { color:var(--straw); background:var(--straw-soft); border-color:var(--straw); }
   .look button:focus-visible { outline:2px solid var(--straw); outline-offset:2px; }
   @media(max-width:900px) { .look button { min-height:42px; } }
-</style>
+.look {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .look span {grid-column:1/-1;margin-bottom:3px}
+  .look button[hidden]{display:none}
+  .look button {padding:7px 4px}
+  .gallery-specs dl{gap:8px}
+  .gallery-specs{padding:12px}
+  body #galleryStage.studio {
+    background: radial-gradient(ellipse 50% 8% at 50% 72%,#06090d88,transparent),
+      radial-gradient(ellipse 75% 55% at 52% 46%,#465260 0%,#293441 43%,#111922 79%,#0c1118);
+  }
+  #galleryStage.studio canvas#glCanvas {filter:brightness(1.12)}
+  </style>
 </head>
 <body class="boot">
 <div class="app-shell">
@@ -1573,7 +1584,7 @@
   <main id="page-galeri" class="gallery-page" aria-labelledby="galleryTitle" hidden>
     <div class="page-heading">
       <h2 id="galleryTitle">3B Galeri</h2>
-      <a class="gallery-open" href="#simulasyon">Simülasyonda aç →</a>
+      <button id="refOpen"></button><a class="gallery-open" href="#simulasyon">Simülasyonda aç →</a>
     </div>
     <div class="gallery-layout">
       <div>
@@ -1623,6 +1634,51 @@
     </div>
   </main>
 </div>
+
+<style>
+#refOpen{margin-left:auto;padding:10px 14px;border:1px solid #486587;background:#152439;color:#c7dfff;border-radius:5px;font:600 14px system-ui}
+#page-galeri .page-heading{flex-wrap:wrap}
+#refs{margin:auto;width:min(960px,96vw);max-width:96vw;max-height:94dvh;padding:0;border:1px solid #374862;border-radius:10px;background:#101721;color:#eef4ff;font:15px/1.48 system-ui;color-scheme:dark}
+#refs::backdrop{background:#040912cb;backdrop-filter:blur(5px)}
+#refs *{box-sizing:border-box}
+#refs header,#refs footer{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:#151f2d;position:static;height:auto;gap:10px}
+#refs b{font-size:19px}
+#refs small,#refs footer{font:13px/1.5 system-ui;color:#b5c4da}
+#refs button,#refs input,#refs select{background:#101721;color:inherit;border:1px solid #40516b;padding:9px 11px;font:inherit;border-radius:5px;min-height:44px;min-width:0;width:100%;cursor:pointer}
+#refs :focus-visible,#refOpen:focus-visible{outline:2px solid #98d2ff;outline-offset:-2px}
+#refs header button{width:auto}
+#refs .splitRef{display:grid;grid-template-columns:34% 1fr}
+#refs .filtersRef{background:#0c121b;padding:20px;display:grid;gap:10px;align-content:start;min-width:0}
+#refs #refList{height:312px;overflow:auto;position:relative}
+#refs input::placeholder{color:#abbdd4}
+#refs #refBody label{text-transform:none}
+#refList button{display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:left}
+#refs #refList button{border:0;border-radius:0;background:transparent;border-bottom:1px solid #253142}
+#refs #refList button:hover{background:#1a283b}
+#refs #refList button[aria-pressed=true]{background:#203959;color:#bfdeff;box-shadow:inset 3px 0 #80bcff}
+#refs #refBody{padding:30px 36px;overflow-wrap:anywhere}
+#refBody strong{display:block;font:600 34px/1.2 system-ui;letter-spacing:-1px;margin:5px 0 20px}
+#refBody p{margin:6px 0 14px;color:#d3dff0;font:inherit}
+#refBody a{color:#93c9ff;text-underline-offset:4px}
+#refBody section{border-top:1px solid #304056;margin-top:19px;padding-top:15px}
+#refs #refBody label{display:block;color:#96c7ff;font:600 12px/1.6 system-ui;text-transform:uppercase;letter-spacing:1.3px;margin-bottom:5px}
+@media(max-width:690px){
+#refs .splitRef{display:block}
+#refs .filtersRef{grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+#refs #refList{height:102px;grid-column:1/-1}
+#refs #refBody,#refs header,#refs footer{padding:12px 15px}
+#refBody strong{font-size:26px;margin-bottom:10px}
+#refs #refBody{font-size:14px}
+#refs select{grid-column:1/-1}
+#refs input{grid-column:1/-1}
+#refs #refList button{min-height:49px}
+#refOpen{margin-left:0}
+}
+</style>
+<dialog id="refs" aria-labelledby="refTitle">
+<header><div><b id="refTitle"></b><br><small id="refCount" role="status"></small></div><button id="refClose"></button></header>
+<div class="splitRef"><div class="filtersRef"><select id="refGroup"></select><input type="search" id="refQuery"><div id="refList"></div></div><div id="refBody" aria-live="polite"></div></div>
+<footer id="refNote"></footer></dialog>
 
 <dialog id="review" aria-labelledby="reviewTitle">
   <header>
@@ -3354,6 +3410,7 @@
       uniform float uSectionHatch;
       uniform float uThermalMode;
       uniform float uFinish;
+      uniform float uStudio;
       uniform float uThermalTemp;
       uniform vec2 uWindow;
       uniform vec2 uFlash;
@@ -3430,6 +3487,16 @@
         float side = smoothstep(0.08, 0.76, abs(ray.z));
         float band = ray.y + 0.19 + 0.06 * ray.x;
         env += vec3(0.46, 0.56, 0.70) * side * exp(-band * band * 19.0) / (1.0 + 2.0 * spread);
+        if (uStudio > 0.5) {
+          // Two broad light panels reflected across the curved surfaces.
+          float panel = ray.y + 0.15 * ray.x - 0.04;
+          float width = 0.075 + spread * 0.48;
+          float cool = exp(-panel*panel/(width*width)) * smoothstep(-0.65,0.55,ray.x);
+          float warm = 1.0 - smoothstep(0.05,0.36+spread,abs(ray.x+0.61));
+          env *= 0.82;
+          env += side * (vec3(1.12,1.36,1.68)*cool + vec3(0.88,0.69,0.48)*warm)
+                 / (1.0+3.0*spread);
+        }
         return env;
       }
 
@@ -3520,7 +3587,12 @@
             rough = 0.52 + 0.15 * rings;
           }
           vec3 slope = vec3(grain, vnoise(vLocalPos * 114.0 + 4.3) - 0.5, mottling);
-          N = normalize(N + slope * 0.13);
+          N = normalize(N + slope * mix(0.13,0.082,uStudio));
+          if (uStudio > 0.5) {
+            float fleck = vnoise(vLocalPos * 5.8) - 0.5;
+            albedo *= 1.03 + fleck * 0.22 + grain * 0.14;
+            rough -= (0.07 + fleck * 0.09) * (1.0-rubber);
+          }
           rough = clamp(rough + grain * 0.12 + mottling * 0.05, 0.45, 1.0);
           albedo *= (1.0 + 0.36 * grain + 0.19 * mottling) * (1.0 - 0.28 * rubber);
         } else if (uGrain > 1.5) {
@@ -3528,6 +3600,12 @@
           float grain = vnoise(vLocalPos * 130.0) - 0.5;
           float brush = vnoise(vLocalPos * vec3(3.0, 146.0, 164.0));
           float finish = vnoise(vLocalPos * 9.0);
+          if (uStudio > 0.5) {
+            float satin = vnoise(vLocalPos * vec3(2.3,58.0,66.0)) - 0.5;
+            brush = mix(brush,0.5+satin,0.55);
+            albedo *= 1.09 + 0.24*satin + 0.18*(finish-0.5);
+            rough += 0.035 + satin*0.09;
+          }
           float scuff = smoothstep(0.79, 0.94, brush) * smoothstep(0.50, 0.84, finish);
           rough = clamp(rough + grain * 0.09 + (brush - 0.5) * (0.12 + brushed * 0.12)
                         + (finish - 0.5) * 0.08 - scuff * 0.09, 0.16, 0.84);
@@ -3559,6 +3637,12 @@
         color += albedo * (1.0 - metal) * hemi * ao;
         color += studioEnv(R, rough) * Fa * reflection;
 
+        if (uStudio > 0.5 && uGrain > 0.5) {
+          float edge = smoothstep(0.06,0.92,N.y) * (1.0 - max(0.0,N.z)*0.45);
+          float fill = smoothstep(-1.6,0.48,vWorldPos.y);
+          color *= mix(0.74,1.13,fill);
+          color += ao * (vec3(0.06,0.078,0.10)*edge + albedo*vec3(0.26,0.28,0.32)*fill);
+        }
         // Sıcak namlunun kızıl ışıması (>110 °C)
         if (uIsBarrel > 0.5 && uThermalTemp > 110.0) {
           float axialU = clamp(vLocalPos.x / max(0.1, uBarrelLen), 0.0, 1.0);
@@ -3974,7 +4058,15 @@
     dmr762:   { stock: 'precision', stockLen: 3.05, hand: 'long',   optic: 'scope',   bipod: false, polymer: [0.40, 0.34, 0.26] }
   };
   // Exterior choices are independent of the simulation parameters.
-  const exteriorChoice = new Set();
+  const exteriorChoice = new Map();
+  // Visual references only. All dimensions are stylised scene coordinates.
+  const namedLooks = {
+    rifle556: [{name:'MPT-55', stockLen:2.44, hand:'rail', optic:'irons', polymer:[0.235,0.25,0.255], pattern:'compact'}],
+    dmr762: [
+      {name:'MPT-76', stock:'adjust', stockLen:2.76, hand:'rail', optic:'irons', polymer:[0.255,0.268,0.244], pattern:'field'},
+      {name:'KNT-76', stock:'precision', stockLen:3.18, hand:'long', bipod:true, polymer:[0.345,0.32,0.253], pattern:'long'}
+    ]
+  };
   const exteriorStyles = {
     smg9:     { name:'Contour', stock:'adjust', stockLen:2.55, optic:'reddot', polymer:[0.19,0.245,0.275] },
     rifle556: { name:'Heritage', stock:'fixed', hand:'short', optic:'irons', polymer:[0.38,0.22,0.135] },
@@ -3983,7 +4075,8 @@
   };
   function exteriorStyle(family) {
     const base = FURNITURE_STYLE[family];
-    return exteriorChoice.has(family) ? { ...base, ...exteriorStyles[family] } : base;
+    const choice = exteriorChoice.get(family) || 0;
+    return choice ? {...base, ...(choice === 1 ? exteriorStyles[family] : namedLooks[family][choice-2])} : base;
   }
   function currentFamily() {
     const sel = document.getElementById('presetSelect');
@@ -4091,7 +4184,7 @@
       pushRail(dark, rb + 0.12, 0.16, H, false);
       // Kavisli şarjör (fişek sayısı gösterge çizgileriyle)
       const curve = [];
-      const n = 10, depth = straightMag ? 0.95 : 1.05, sweep = straightMag ? 0.04 : 0.30 * (g.oal / 0.574);
+      const n = 10, depth = st.pattern === 'long' ? 0.78 : straightMag ? 0.95 : 1.05, sweep = st.pattern === 'long' ? 0.05 : st.pattern === 'field' ? 0.14 : straightMag ? 0.04 : 0.30 * (g.oal / 0.574);
       for (let i = 0; i <= n; i++) {
         const u = i / n, y = -H - 0.06 - u * depth, dx = sweep * u * u;
         curve.push([mx1 - 0.02 + dx, y]);
@@ -4186,7 +4279,39 @@
       }
     }
     // Layered trim around the existing side panels.
-    if (st.name !== 'Heritage') for (let x=hx0+0.14; x<hx1-0.31; x+=0.345) {
+    if (st.pattern) {
+      const compact = st.pattern === 'compact', long = st.pattern === 'long';
+      const panel = (list,x,y,l,h,z,bevel=0.012) => {
+        const d = Math.min(h*0.38,0.048);
+        relief(list,[[x,y+d],[x+d,y],[x+l-d,y],[x+l,y+d],[x+l,y+h-d],[x+l-d,y+h],[x+d,y+h],[x,y+h-d]],z,0.022,bevel);
+      };
+      const count = long ? 8 : compact ? 6 : 5;
+      const pitch = (hx1-hx0-0.3)/count;
+      for (let i=0;i<count;i++) {
+        const x=hx0+0.15+i*pitch;
+        for(const y of (long ? [-0.065] : [-0.158,0.057])) {
+          panel(dark,x,y,pitch-0.045,long?0.13:0.1,w-0.012);
+          panel(rubber,x+0.022,y+0.019,pitch-0.089,long?0.092:0.062,w+0.009,0.006);
+        }
+        if(!compact) panel(trim,x,bot+0.06,pitch-0.055,0.035,w-0.016,0.004);
+      }
+      if(long){
+        panel(dark,sb+0.24,0.22,1.94,0.255,0.133);
+        panel(polymer,sb+0.34,0.27,1.68,0.145,0.155);
+        for(let i=0;i<5;i++) panel(rubber,sb+0.43+i*0.22,0.31,0.145,0.045,0.176,0.005);
+        panel(dark,hx0+0.12,0.126,hx1-hx0-0.24,0.079,w-0.012);
+      } else {
+        for(let i=0;i<(compact?4:6);i++){
+          const x=sb+0.45+i*0.15;
+          relief(trim,[[x,0.126],[x+0.055,0.126],[x+0.11,-0.027],[x+0.055,-0.027]],0.19,0.012,0.004);
+        }
+        if(!compact){
+          ext([[hx0+0.15,top],[hx0+0.34,top+0.395],[hx0+1.48,top+0.395],[hx0+1.65,top+0.21],[hx0+1.55,top],[hx0+1.43,top],[hx0+1.49,top+0.19],[hx0+1.39,top+0.26],[hx0+0.43,top+0.26],[hx0+0.31,top]],0.095,0.021,dark);
+          panel(polymer,hx0+0.45,top+0.265,0.93,0.135,0.092);
+        }
+      }
+      for(const x of [hx0+0.045,hx1-0.12])panel(dark,x,-0.21,0.078,0.42,w-0.014);
+    } else if (st.name !== 'Heritage') for (let x=hx0+0.14; x<hx1-0.31; x+=0.345) {
       for (const y of [-0.098,0.092]) {
         const slot = (d) => [[x+d,y],[x+0.04,y+0.056-d],[x+0.23,y+0.056-d],[x+0.27-d,y],
           [x+0.23,y-0.056+d],[x+0.04,y-0.056+d]];
@@ -4415,6 +4540,7 @@
              caseR, chamberRin, chamberRout, seatDepth, oal, cart };
   }
 
+  let studioSurface = false;
   let furnitureColor = [0.14, 0.15, 0.16];
   // Malzeme kütüphanesi (sRGB taban rengi, metaliklik, pürüzlülük, doku)
   const MAT = {
@@ -4649,6 +4775,7 @@
     cadMeshes.furTrim = uploadMesh(fur.trim);
     cadMeshes.furRubber = uploadMesh(fur.rubber);
     furnitureColor = fur.color;
+    studioSurface = Boolean(exteriorStyle(currentFamily()).pattern);
   }
 
   // =========================================================================
@@ -4785,6 +4912,7 @@
     gl.uniform1f(gl.getUniformLocation(progLit, 'uAlpha'), opts.alpha ?? 1.0);
     gl.uniform1f(gl.getUniformLocation(progLit, 'uSectionHatch'), opts.sectionHatch ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(progLit, 'uThermalMode'), viewState.thermal ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(progLit, 'uStudio'), studioSurface ? 1 : 0);
     gl.uniform1f(gl.getUniformLocation(progLit, 'uFinish'), viewState.cutaway ? 0 : galleryState.finish);
     if (viewState.thermal) gl.uniform2f(gl.getUniformLocation(progLit, 'uWindow'), thermalMin, thermalMax);
     gl.uniform1f(gl.getUniformLocation(progLit, 'uThermalTemp'), opts.temp ?? 26.0);
@@ -5102,7 +5230,7 @@
     if (viewState.cutaway) drawLitMesh(cadMeshes.magazine, asmMat, vp, eye, M('anodized', { temp: 26 }));
 
     // Dış gövde: polimer kundak/kabza, eloksal metal parçalar, optik camı
-    drawLitMesh(cadMeshes.furPolymer, asmMat, vp, eye, { color: furnitureColor, metallic: 0.0, roughness: 0.76, grain: exteriorChoice.has("rifle556") && currentFamily() === "rifle556" ? 0.8 : 1, temp: 24 });
+    drawLitMesh(cadMeshes.furPolymer, asmMat, vp, eye, { color: furnitureColor, metallic: 0.0, roughness: 0.76, grain: exteriorChoice.get("rifle556") === 1 && currentFamily() === "rifle556" ? 0.8 : 1, temp: 24 });
     drawLitMesh(cadMeshes.furDark, asmMat, vp, eye, M('anodized', { temp: 26 }));
     drawLitMesh(cadMeshes.furTrim, asmMat, vp, eye, M('steelDark', { color: [0.40, 0.38, 0.34], roughness: 0.34, temp: 26 }));
     drawLitMesh(cadMeshes.furRubber, asmMat, vp, eye, { color: [0.048, 0.042, 0.039], metallic: 0, roughness: 0.94, grain: 1, temp: 24 });
@@ -6818,11 +6946,11 @@
     const group = document.createElement('div');
     group.className = 'look';
     group.setAttribute('role','group');
-    group.innerHTML = '<span></span><button type="button"></button><button type="button"></button>';
+    group.innerHTML = '<span></span>' + '<button type="button"></button>'.repeat(4);
     group.querySelectorAll('button').forEach((button, i) => button.onclick = () => {
       const family = currentFamily();
-      if (exteriorChoice.has(family) === Boolean(i)) return;
-      if (i) exteriorChoice.add(family); else exteriorChoice.delete(family);
+      if ((exteriorChoice.get(family)||0) === i) return;
+      if (i) exteriorChoice.set(family,i); else exteriorChoice.delete(family);
       rebuildCadGeometry();
       updateGallerySpecs();
       frameCamera(!byId('page-galeri').hidden);
@@ -6834,20 +6962,22 @@
     return group;
   });
   function updateGallerySpecs() {
-    const family = currentFamily(), alt = exteriorChoice.has(family);
-    const names = [T('Standart','Standard'), exteriorStyles[family].name];
+    const family = currentFamily(), alt = exteriorChoice.get(family)||0;
+    byId('galleryStage').classList.toggle('studio',alt>=2);
+    const names = [T('Standart','Standard'), exteriorStyles[family].name, ...(namedLooks[family]||[]).map(style=>style.name)];
     for (const group of lookGroups) {
       group.firstChild.textContent = T('Dış model','Exterior');
       group.setAttribute('aria-label',T('Şematik dış model','Schematic exterior'));
       group.querySelectorAll('button').forEach((b, i) => {
-        b.textContent = names[i];
-        b.setAttribute('aria-pressed', String(Boolean(i) === alt));
+        b.hidden = i>=names.length;
+        b.textContent = names[i] || '';
+        b.setAttribute('aria-pressed', String(i === alt));
       });
     }
     const cards = Array.from(document.querySelectorAll('[data-gallery]'));
     const index = cards.findIndex(card => card.dataset.gallery === presetSel.value);
     if (index >= 0) {
-      byId('galleryModel').textContent = cards[index].querySelector('.wc-name').textContent + (alt ? ' · ' + names[1] : '');
+      byId('galleryModel').textContent = alt>=2 ? names[alt] : cards[index].querySelector('.wc-name').textContent + (alt ? ' · ' + names[alt] : '');
       byId('galleryIndex').textContent = T('Profil ', 'Profile ') + String(index+1).padStart(2,'0') + ' / 04 · ' + params.d.toFixed(2) + ' mm';
     }
     const box = document.getElementById('gallerySpecs');
@@ -6976,6 +7106,70 @@
     intro = { start: performance.now(), t: 0, d0: viewState.distance * 1.15, d1: viewState.distance, y0: viewState.yaw - 0.28, y1: viewState.yaw };
   }
   requestAnimationFrame(tick);
+{
+const rows=[["MP5","MP5A2","9 mm","2.71 kg","2.71","Boş ağırlık. Şarjör durumu ayrıca belirtilmiyor.","HK USA","Üretici beyanı","https://hk-usa.com/wp-content/uploads/HK-USA-Combo-Milt-LE-Civilian-Catalog-04102015sfs.pdf#page=22","Empty weight. Magazine status unspecified."],["MP5","MP5A3","9 mm","3.25 kg","3.25","Boş ağırlık. A2 satırıyla birleştirilmemeli.","HK USA","Üretici beyanı","https://hk-usa.com/wp-content/uploads/HK-USA-Combo-Milt-LE-Civilian-Catalog-04102015sfs.pdf#page=22","Empty weight. Recorded separately from the A2."],["UMP","UMP 9","9 mm","4.96 lb","2.25","Boş şarjörle, yaklaşık. Diğer çaplar hariç.","HK USA","Üretici beyanı","https://hk-usa.com/wp-content/uploads/2023/09/UMP-Info-Sheet.pdf#page=2","Approximate, with empty magazine. Applies only to the 9 mm version."],["Scorpion EVO","CZ Scorpion EVO 3 A1","9 mm","2.61 ± 0.05 kg","2.61 ± 0.05","Şarjörsüz. ± ifadesi katalog toleransı olarak saklandı, istatistiksel dağılım bilinmiyor.","CZ","Üretici beyanı","https://katalogy.czub.cz/military-2022-en/files/assets/common/downloads/publication.pdf?uni=3f1c226f4e18bb53290fc337592e9205#page=17","Without magazine. The catalogue gives a tolerance without a statistical distribution."],["M4A1","M4A1","5,56 mm","7.62 lb","3.46","Askı ve dolu şarjörle. Boş ağırlıkla kıyaslanamaz.","U.S. Army CPE Ground","Kurum kaydı","https://cpeground.army.mil/Equipment/Equipment-Portfolio/PM-SL-Portfolio/M4A1-Carbine/","With sling and loaded magazine. Use only for comparisons with equivalent equipment."],["HK416","HK416 A5","5,56 mm","6.9 lb","3.13","Yalnız silah. İkinci varyantın başlığı iki tabloda farklı göründüğünden dışarıda bırakıldı.","HK USA","Üretici beyanı","https://hk-usa.com/wp-content/uploads/2025/08/HK416-LE-Brochure-7_30_24.pdf#page=3","Weapon only. First column retained because the second variant label differs across tables."],["G36","G36A1","5,56 mm","3.6 kg","3.6","Eklentiler olmadan. G95 karşılaştırma tablosundaki G36A1 sütunu.","Bundeswehr","Kurum kaydı","https://www.bundeswehr.de/de/ausruestung-technik-bundeswehr/ausruestung-bewaffnung/gewehr-g95","Without attachments. G36A1 column in the G95 comparison table."],["G36","G36A1","5,56 mm","4.1 kg","4.1","Optik, LLM ve dolu şarjörle. Aynı tablodaki diğer koşul.","Bundeswehr","Kurum kaydı","https://www.bundeswehr.de/de/ausruestung-technik-bundeswehr/ausruestung-bewaffnung/gewehr-g95","With optics, LLM and loaded magazine in the same comparison table."],["MPT-55","MPT-55","5,56 mm","3300 g","3.30","Şarjör ve aksesuarlar hariç. MPT-55K ayrı varyant.","MKE","Üretici beyanı","https://www.mke.gov.tr/Content/D_Dosya/ckResim/Programlar/01-MKE-KATALOG-SMALL%20ARMS.pdf#page=8","Excludes magazine and accessories. The MPT-55K has a separate entry."],["G3","G3 A3","7,62 mm · piyade","4250 g","4.25","Şarjör ve aksesuar durumu belirtilmemiş.","MKE","Üretici beyanı","https://www.mke.gov.tr/Urunler/G3-A3-A4-Piyade-Tufegi/12","Magazine and accessory status unspecified."],["G3","G3 A4","7,62 mm · piyade","4700 g","4.70","Şarjör ve aksesuar durumu belirtilmemiş.","MKE","Üretici beyanı","https://www.mke.gov.tr/Urunler/G3-A3-A4-Piyade-Tufegi/12","Magazine and accessory status unspecified."],["FAL","FN FAL Para","7,62 mm · piyade","4.55 kg","4.55","Tek müze nesnesinin toplam kütlesi. Diğer FAL sürümlerine genellenemez.","Royal Armouries","Müze kaydı","https://royalarmouries.org/collection/object/object-271186","Total mass of one museum specimen. Other FAL versions may differ."],["MPT-76","MPT-76","7,62 mm · piyade","4200 g","4.20","Şarjör ve aksesuarlar hariç. Aynı sayfadaki KAAN 717 ayrı model.","MKE","Üretici beyanı","https://www.mke.gov.tr/Content/D_Dosya/ckResim/Programlar/01-MKE-KATALOG-SMALL%20ARMS.pdf#page=5","Excludes magazine and accessories. The same page also lists the KAAN 717 separately."],["SCAR-H","FN SCAR H MK2 CQC","7,62 mm · piyade","3.7 kg","3.7","Boş şarjörle, yaklaşık.","FN Herstal","Üretici beyanı","https://fnherstal.com/app/uploads/Technical-Data_fnscar-H.pdf#page=1","Approximate, with empty magazine."],["SCAR-H","FN SCAR H MK2 STD","7,62 mm · piyade","3.9 kg","3.9","Boş şarjörle, yaklaşık.","FN Herstal","Üretici beyanı","https://fnherstal.com/app/uploads/Technical-Data_fnscar-H.pdf#page=1","Approximate, with empty magazine."],["MAG","FN MAG","7,62 mm · destek","11.8 kg","11.8","Yaklaşık silah kütlesi. Bileşen kütlesi dahil toplamına ikinci kez eklenmedi.","FN Herstal","Üretici beyanı","https://fnherstal.com/app/uploads/Technical-Data_fnmag.pdf#page=1","Approximate weapon mass. Component masses are already accounted for."],["M240","M240B","7,62 mm · destek","27.6 lb","12.52","Donanım kapsamı belirtilmemiş.","U.S. Army CPE Ground","Kurum kaydı","https://cpeground.army.mil/Equipment/Equipment-Portfolio/PM-SL-Portfolio/M240B-L-H-Medium-Machine-Gun/","Equipment unspecified."],["M240","M240H","7,62 mm · destek","26.3 lb","11.93","Donanım kapsamı belirtilmemiş.","U.S. Army CPE Ground","Kurum kaydı","https://cpeground.army.mil/Equipment/Equipment-Portfolio/PM-SL-Portfolio/M240B-L-H-Medium-Machine-Gun/","Equipment unspecified."],["M240","M240L","7,62 mm · destek","21.8 lb","9.89","Donanım kapsamı belirtilmemiş.","U.S. Army CPE Ground","Kurum kaydı","https://cpeground.army.mil/Equipment/Equipment-Portfolio/PM-SL-Portfolio/M240B-L-H-Medium-Machine-Gun/","Equipment unspecified."],["MG3","MG3","7,62 mm · destek","11.5 kg","11.5","Donanım kapsamı belirtilmemiş.","Bundeswehr","Kurum kaydı","https://www.bundeswehr.de/de/ausruestung-technik-bundeswehr/ausruestung-bewaffnung/mg3","Equipment unspecified."],["MPT-55","MPT-55K","5,56 mm","3000 g","3.00","Ürün sayfasında şarjör ve aksesuar durumu belirtilmemiş.","MKE","Üretici beyanı","https://mke.gov.tr/Urunler/MPT-55K-Piyade-Tufegi/40","Product page does not specify magazine or accessory status."],["MPT-76","MPT-76MH","7,62 mm · piyade","3750 g","3.750","Ürün sayfasında şarjör ve aksesuar durumu belirtilmemiş.","MKE","Üretici beyanı","https://mke.gov.tr/Urunler/MPT-76MH/2","Product page does not specify magazine or accessory status."],["KNT-76","KNT-76","7,62 mm · hassas","5000 g","5.00","Ürün sayfasında şarjör ve aksesuar durumu belirtilmemiş.","MKE","Üretici beyanı","https://www.mke.gov.tr/Urunler/KNT-76-Yari-Otomatik-Keskin-Nisanci-Tufegi/34","Product page does not specify magazine or accessory status."]], groups=[...new Set(rows.map(r=>r[2]))], el=id=>document.getElementById('ref'+id)
+const dlg=document.getElementById('refs'), group=el('Group'),query=el('Query'),list=el('List'),body=el('Body')
+let chosen=12, filter=2
+const groupName=g=>T(g,['9 mm','5.56 mm','7.62 mm · Infantry','7.62 mm · Support','7.62 mm · Precision'][groups.indexOf(g)])
+const kg=r=>T(r[4].replaceAll('.',','),r[4])+' kg'
+const link=(url,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+title+' ↗</a>'
+function detail(){
+  const r=rows[chosen]
+  if(!r){body.textContent=T('Eşleşme yok. Filtreyi değiştirin.','No matches. Try another filter.');return}
+  const kind=T(r[7],({'Üretici beyanı':'Manufacturer specification','Müze kaydı':'Museum record','Kurum kaydı':'Institutional record'})[r[7]])
+  body.innerHTML='<label>'+groupName(r[2])+(r[0]==='KNT-76'?T(' · Aday',' · Candidate'):'')+'</label><strong>'+r[1]+'</strong><small>'+T('Kayıtlı kütle','Reported mass')+'</small><br><b>'+kg(r)+'</b> &nbsp; <small>'+T('Kaynakta ','Original value ')+r[3]+'</small><p>'+T(r[5],r[9])+'</p>'+link(r[8],r[6])+' · '+kind
+  const note=(url,title,tr,en)=>body.innerHTML+='<section>'+link(url,title)+'<p>'+T(tr,en)+'</p></section>'
+  if(r[0]==='G3')note('https://doi.org/10.1016/j.ijthermalsci.2015.12.019','Şentürk, Işık & Evci (2016)','G3 ile yapılan termal ölçümler makaledeki analizi sınar. Özette A3 veya A4 ayrımı yok.','The G3 thermal measurements test the authors’ analysis. The abstract does not distinguish A3 from A4.')
+  if(chosen===21)note('https://mke.gov.tr/Haberler/KARA-KUVVETLERI-KOMUTANLIGIMIZA-MPT-76MH-TESLIMATINI-GERCEKLESTIRDIK/170',T('MKE teslimat duyurusu','MKE delivery announcement'),'MKE, MH sürümünü hafifletilmiş model olarak tanımlıyor.','MKE identifies the MH as a lighter variant.')
+  if([8,9,10,12].includes(chosen))note('https://dergipark.org.tr/tr/download/article-file/4141049','Uysal & Kökten (2025)','Çalışma onarım faaliyetlerini inceler. Bu kayıtlardan atış başına tutukluk olasılığı çıkarılamaz.','The study examines repairs. Its records cannot establish a per-shot stoppage probability.')
+  if(chosen===4)note('https://www.army.mil/article/6649/m_4_carbine_has_high_soldier_confidence_despite_test','U.S. Army (2007)','Rapordaki model M4. Sonuçlar M4A1 kaydına aktarılmadı.','The report covers the M4. Its findings are excluded from this M4A1 record.')
+}
+function render(){
+  filter=Number(group.value)
+  const norm=s=>s.toLowerCase().replace(/[ .-]/g,'')
+  const ids=rows.map((_,i)=>i).filter(i=>(filter===-1||groups[filter]===rows[i][2])&&norm(rows[i][1]+' '+rows[i][6]).includes(norm(query.value)))
+  el('Count').textContent=T(ids.length+' / 23 kayıt · 5 grup',ids.length+' of 23 records · 5 groups')
+  if(!ids.includes(chosen))chosen=ids[0]
+  list.replaceChildren()
+  for(const i of ids){
+    const b=document.createElement('button')
+    b.innerHTML=rows[i][1]+'<small>'+kg(rows[i])+'</small>'
+    b.setAttribute('aria-pressed',i===chosen)
+    b.onclick=()=>{chosen=i;for(const x of list.children)x.setAttribute('aria-pressed',x===b);detail()}
+    list.append(b)
+  }
+  list.scrollTop=0
+  detail()
+  revealRow()
+}
+function revealRow(){
+  const row=list.querySelector('[aria-pressed=true]')
+  if(row)list.scrollTop=Math.max(0,row.offsetTop+row.offsetHeight-list.clientHeight)
+}
+new ResizeObserver(revealRow).observe(list)
+function syncRef(){el('Open').textContent=T('Model kaynakları','Model sources')}
+syncRef()
+document.getElementById('btnLang').addEventListener('click',syncRef)
+el('Close').onclick=()=>dlg.close()
+dlg.onclose=()=>el('Open').focus({preventScroll:true})
+group.onchange=query.oninput=render
+el('Open').onclick=()=>{
+  const match=rows.findIndex(r=>r[1]===exteriorStyle(currentFamily()).name)
+  if(match>=0){chosen=match;filter=groups.indexOf(rows[match][2]);query.value=''}
+  el('Title').textContent=el('Open').textContent
+  el('Close').textContent=T('Kapat','Close')+' ×'
+  el('Note').textContent=T('Bu kayıtlar simülasyon ayarlarını değiştirmez. Bağlantılar çevrimiçi kaynakları yeni sekmede açar.','These records do not change simulation settings. Links open online sources in a new tab.')
+  group.setAttribute('aria-label',T('Grup','Group'))
+  query.placeholder=T('Model veya kurum ara','Search model or institution')
+  query.setAttribute('aria-label',query.placeholder)
+  group.replaceChildren(new Option(T('Tüm gruplar','All groups'),-1),...groups.map((g,i)=>new Option(groupName(g),i)))
+  group.value=filter
+  dlg.showModal()
+  render()
+}
+
+}
+
 })();
 </script>
 </body>
