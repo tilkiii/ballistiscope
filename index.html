@@ -3641,7 +3641,7 @@
           float edge = smoothstep(0.06,0.92,N.y) * (1.0 - max(0.0,N.z)*0.45);
           float fill = smoothstep(-1.6,0.48,vWorldPos.y);
           color *= mix(0.74,1.13,fill);
-          color += ao * (vec3(0.06,0.078,0.10)*edge + albedo*vec3(0.26,0.28,0.32)*fill);
+          color += ao * (vec3(0.038,0.048,0.063)*edge + albedo*vec3(0.26,0.28,0.32)*fill);
         }
         // Sıcak namlunun kızıl ışıması (>110 °C)
         if (uIsBarrel > 0.5 && uThermalTemp > 110.0) {
@@ -4061,10 +4061,10 @@
   const exteriorChoice = new Map();
   // Visual references only. All dimensions are stylised scene coordinates.
   const namedLooks = {
-    rifle556: [{name:'MPT-55', stockLen:2.44, hand:'rail', optic:'irons', polymer:[0.235,0.25,0.255], pattern:'compact'}],
+    rifle556: [{name:'MPT-55', stockLen:2.44, hand:'rail', optic:'irons', polymer:[0.165,0.181,0.197], pattern:'compact'}],
     dmr762: [
-      {name:'MPT-76', stock:'adjust', stockLen:2.76, hand:'rail', optic:'irons', polymer:[0.255,0.268,0.244], pattern:'field'},
-      {name:'KNT-76', stock:'precision', stockLen:3.18, hand:'long', bipod:true, polymer:[0.345,0.32,0.253], pattern:'long'}
+      {name:'MPT-76', stock:'adjust', stockLen:2.76, hand:'rail', optic:'irons', polymer:[0.208,0.217,0.206], pattern:'field'},
+      {name:'KNT-76', stock:'precision', stockLen:3.18, hand:'long', bipod:true, polymer:[0.415,0.351,0.25], pattern:'long'}
     ]
   };
   const exteriorStyles = {
@@ -4097,6 +4097,7 @@
 
   function buildFurniture(g, family, cut) {
     const st = exteriorStyle(family);
+    const rubber = [], trim = [];
     const polymer = [], dark = [], glass = [], emissive = [];
     const H = g.recH, recZ = g.recH * 0.80;
     const zc = (w) => cut ? [-w, 0] : [-w, w];
@@ -4195,7 +4196,30 @@
         back.push([mx0 + 0.02 + dx, y]);
       }
       (st.name === 'Heritage' ? dark : polymer).push(buildExtrudeZ(curve.concat(back), -0.15, 0.15, 0.05));
-      for (let i = 2; i < n; i += 2) {
+      if (st.pattern) {
+        // Decorative ribbing follows the existing curved outer silhouette.
+        const shell = (list,a,b,lo,hi,z) => {
+          const face = [];
+          for(const side of [1,-1]) {
+            face.length=0;
+            for(const edge of [0,1]) for(let j=0;j<=6;j++) {
+              const u=lo+(hi-lo)*(edge?6-j:j)/6;
+              face.push([mx0+(edge?b:a)*(mx1-mx0)+sweep*u*u,-H-0.06-u*depth]);
+            }
+            list.push(buildExtrudeZ(face,side>0?0.141:-z,side>0?z:-0.141,0.004));
+          }
+        };
+        const smoked=st.pattern==='field';
+        if(smoked) shell(trim,0.07,0.93,0.15,0.94,0.154);
+        for(let j=0;j<4;j++){
+          const t=0.14+j*0.202;
+          shell(dark,t,t+0.128,0.2,0.88,0.159);
+          shell(smoked?trim:polymer,t+0.017,t+0.111,0.23,0.855,0.167);
+        }
+        for(const u of (smoked?[0.19,0.43,0.67,0.89]:[0.165,0.9])) shell(dark,0.055,0.945,u,u+0.033,0.172);
+        const x0=mx0+sweep,x1=mx1+sweep,y=-H-0.06-depth;
+        dark.push(buildBox(x0-0.01,x1+0.01,y-0.045,y+0.04,-0.163,0.163));
+      } else for (let i = 2; i < n; i += 2) {
         const u = i / n, y = -H - 0.06 - u * depth, dx = sweep * u * u;
         dark.push(buildBox(mx0 + 0.12 + dx, mx1 - 0.12 + dx, y - 0.012, y + 0.012, 0.148, 0.158));
       }
@@ -4222,6 +4246,16 @@
       for (const rx of [-1.30, -0.55]) dark.push(buildBox(rx, rx + 0.14, railTop, sy, -0.14, cut ? 0 : 0.14));
       glass.push(offsetMesh(buildSmoothCylX(0.19, 0.20, 0.27, 0.27, 26), 0, sy, 0));
       glass.push(offsetMesh(buildSmoothCylX(-1.94, -1.93, 0.20, 0.20, 22), 0, sy, 0));
+    } else if (st.pattern) {
+      for(const x of [-1.58,hx1-0.17]){
+        const y=x<0?railTop:top+0.066;
+        ext([[x-0.145,y],[x+0.145,y],[x+0.12,y+0.09],[x-0.1,y+0.09]],0.135,0.018,dark);
+        for(const s of (cut?[-1]:[-1,1])){
+          const outline=[[x-0.1,y+0.07],[x+0.105,y+0.07],[x+0.05,y+0.19],[x+0.04,y+0.32],[x-0.028,y+0.32],[x-0.06,y+0.16]];
+          dark.push(buildExtrudeZ(outline,s<0?-0.103:0.061,s<0?-0.061:0.103,0.011));
+          dark.push(buildCylBetween([x,y+0.097,s*0.091],[x,y+0.097,s*0.136],0.057,18));
+        }
+      }
     } else {
       dark.push(buildBox(-1.70, -1.40, railTop, railTop + 0.20, -0.10, cut ? 0 : 0.10));
       dark.push(buildBox(Math.min(hx1, g.L) - 0.14, Math.min(hx1, g.L) - 0.06, top, top + 0.26, -0.035, 0.035));
@@ -4239,7 +4273,7 @@
     }
 
     // Decorative shells only, in the model's arbitrary scene coordinates.
-    const rubber = [], trim = [];
+
     const sides = cut ? [-1] : [-1, 1];
     function relief(list, outline, z, height, edge) {
       for (const side of sides) {
@@ -4285,7 +4319,17 @@
         const d = Math.min(h*0.38,0.048);
         relief(list,[[x,y+d],[x+d,y],[x+l-d,y],[x+l,y+d],[x+l,y+h-d],[x+l-d,y+h],[x+d,y+h],[x,y+h-d]],z,0.022,bevel);
       };
-      const count = long ? 8 : compact ? 6 : 5;
+      // Rounded pads, fine grooves and recessed borders on both visible sides.
+      panel(rubber,sb+0.14,0.018,1.23,0.126,0.191);
+      panel(polymer,sb+0.17,0.031,1.17,0.098,0.213);
+      for(let i=0;i<8;i++)panel(dark,sb+0.26+i*0.129,0.047,0.069,0.058,0.234,0.006);
+      if(!cut){
+        panel(dark,-1.98,0.025,0.76,0.26,recZ+0.021);
+        panel(polymer,-1.93,0.06,0.66,0.183,recZ+0.043);
+        for(let i=0;i<9;i++)panel(dark,-1.88+i*0.064,0.089,0.026,0.128,recZ+0.064,0.004);
+        for(let i=0;i<3;i++)panel(trim,-0.72+i*0.14,-0.24,0.085,0.026,recZ*0.97,0.004);
+      }
+      const count = long ? 12 : compact ? 7 : 8;
       const pitch = (hx1-hx0-0.3)/count;
       for (let i=0;i<count;i++) {
         const x=hx0+0.15+i*pitch;
@@ -4296,18 +4340,36 @@
         if(!compact) panel(trim,x,bot+0.06,pitch-0.055,0.035,w-0.016,0.004);
       }
       if(long){
+        const axis=railTop+0.42;
+        const band=(x,l,r,list=dark)=>list.push(offsetMesh(buildHollowTubeX(x,x+l,r-0.022,r,r-0.022,r,40,false).body,0,axis,0));
+        for(const x of [-1.30,-0.55]){
+          band(x,0.14,0.182);
+          panel(dark,x-0.04,railTop+0.014,0.22,0.115,0.13);
+          stud(x+0.072,railTop+0.077,0.155,0.049);
+        }
+        for(let i=0;i<7;i++)band(-1.876+i*0.032,0.016,0.263);
+        band(-1.599,0.015,0.252,trim);
+        band(0.09,0.042,0.325);
+        band(0.16,0.014,0.319,trim);
+        dark.push(buildCylBetween([-0.89,axis+0.08,0],[-0.89,axis+0.325,0],0.121,28));
+        for(let i=0;i<4;i++)dark.push(buildCylBetween([-0.89,axis+0.212+i*0.029,0],[-0.89,axis+0.227+i*0.029,0],0.139,32));
+        for(const side of sides){
+          dark.push(buildCylBetween([-0.89,axis,0],[-0.89,axis,side*0.23],0.135,32));
+          stud(-0.89,axis,0.23,0.114);
+          const bx=Math.min(hx1-0.05,g.L-0.3);
+          const leg=u=>[bx+0.55*u,-g.rOut*1.1+u*(-H-1.55+g.rOut*1.1),side*0.22*(0.4+1.2*u)];
+          dark.push(buildCylBetween(leg(0.05),leg(0.69),0.069,16));
+          for(let i=0;i<6;i++)rubber.push(buildCylBetween(leg(0.23+i*0.067),leg(0.27+i*0.067),0.079,16));
+          rubber.push(buildCylBetween(leg(0.96),leg(1.05),0.092,16));
+        }
         panel(dark,sb+0.24,0.22,1.94,0.255,0.133);
         panel(polymer,sb+0.34,0.27,1.68,0.145,0.155);
         for(let i=0;i<5;i++) panel(rubber,sb+0.43+i*0.22,0.31,0.145,0.045,0.176,0.005);
         panel(dark,hx0+0.12,0.126,hx1-hx0-0.24,0.079,w-0.012);
       } else {
-        for(let i=0;i<(compact?4:6);i++){
-          const x=sb+0.45+i*0.15;
-          relief(trim,[[x,0.126],[x+0.055,0.126],[x+0.11,-0.027],[x+0.055,-0.027]],0.19,0.012,0.004);
-        }
-        if(!compact){
-          ext([[hx0+0.15,top],[hx0+0.34,top+0.395],[hx0+1.48,top+0.395],[hx0+1.65,top+0.21],[hx0+1.55,top],[hx0+1.43,top],[hx0+1.49,top+0.19],[hx0+1.39,top+0.26],[hx0+0.43,top+0.26],[hx0+0.31,top]],0.095,0.021,dark);
-          panel(polymer,hx0+0.45,top+0.265,0.93,0.135,0.092);
+        for(let i=0;i<(compact?6:10);i++) {
+          const x=hx0+0.24+i*(hx1-hx0-0.48)/(compact?6:10);
+          panel(dark,x,-0.021,compact?0.21:0.255,0.055,w-0.009,0.006);
         }
       }
       for(const x of [hx0+0.045,hx1-0.12])panel(dark,x,-0.21,0.078,0.42,w-0.014);
@@ -6313,7 +6375,7 @@
     const width = span * (0.98 + 0.92 * side);
     const height = (3.55 + Math.abs(angle * Math.sin(viewState.pitch)) * span) * 1.72;
     viewState.distance = Math.max(width / Math.max(0.3, aspect), height) + 0.64 * near;
-    if (gallery) viewState.distance *= aspect > 1 ? 0.86 : 0.95;
+    if (gallery) viewState.distance *= aspect > 1 ? (studioSurface ? 0.81 : 0.86) : 0.95;
     viewState.panX += angle * span * span * 0.19 / viewState.distance;
     if (Math.abs(viewState.pitch) > 1.25) {
       viewState.distance += 1.7;
