@@ -3406,18 +3406,24 @@
         return lit / 9.0;
       }
 
-      // Stüdyo ortamı: yumuşak tavan ışığı, iki softbox, koyu zemin. Pürüzlülük arttıkça bulanıklaşır.
+      // Finite studio panels. Reflections shift with position and soften on matte surfaces.
       vec3 studioEnv(vec3 R, float rough) {
-        float w = 0.05 + rough * 0.55;
-        float sky = smoothstep(-0.25 - w, 0.65 + w, R.y);
-        vec3 col = mix(vec3(0.020, 0.022, 0.026), vec3(0.30, 0.33, 0.37), sky);
-        float b1 = smoothstep(0.90 - w, 0.97 + w * 0.2, dot(R, normalize(vec3(0.35, 0.85, 0.40))));
-        float b2 = smoothstep(0.88 - w, 0.96 + w * 0.2, dot(R, normalize(vec3(-0.75, 0.35, 0.55))));
-        float strip = smoothstep(0.93 - w, 0.99, dot(R, normalize(vec3(0.0, 0.25, -1.0))));
-        col += vec3(2.6, 2.5, 2.35) * b1 * (1.0 - rough * 0.6);
-        col += vec3(0.95, 1.05, 1.25) * b2 * (1.0 - rough * 0.6);
-        col += vec3(1.6) * strip * (1.0 - rough * 0.7);
-        return col;
+        vec3 ray = normalize(R + vWorldPos * vec3(0.085, 0.15, 0.08));
+        float spread = rough * rough;
+        float ceiling = smoothstep(-0.45, 0.94, ray.y);
+        vec3 env = mix(vec3(0.025, 0.024, 0.022), vec3(0.22, 0.25, 0.30), ceiling);
+        float key = dot(ray, normalize(vec3(0.25, 0.88, 0.42)));
+        float softbox = smoothstep(0.92 - 0.38 * spread, 0.995, key);
+        float strip = 1.0 - smoothstep(0.018, 0.09 + 0.50 * spread, abs(ray.y - 0.20 - 0.24 * ray.x));
+        float bounce = smoothstep(0.70 - 0.18 * spread, 0.99, dot(ray, normalize(vec3(-0.84, -0.13, 0.51))));
+        env += vec3(2.15, 2.26, 2.40) * softbox / (1.0 + 4.0 * spread);
+        env += vec3(1.62, 1.87, 2.20) * strip * smoothstep(0.0, 0.7, ray.z) / (1.0 + 6.0 * spread);
+        env += vec3(0.90, 0.76, 0.63) * bounce / (1.0 + 3.0 * spread);
+        // Broad side reflector, with a feathered lower edge.
+        float side = smoothstep(0.08, 0.76, abs(ray.z));
+        float band = ray.y + 0.19 + 0.06 * ray.x;
+        env += vec3(0.46, 0.56, 0.70) * side * exp(-band * band * 19.0) / (1.0 + 2.0 * spread);
+        return env;
       }
 
       float D_GGX(float NdH, float a) {
@@ -3455,7 +3461,9 @@
           // Zemin: yalnızca gölgeyi ve hafif temas karartmasını çizer, merkezden uzaklaştıkça kaybolur.
           float fade = 1.0 - smoothstep(3.0, 9.5, length(vWorldPos.xz - uFloorC));
           float sh = 1.0 - shadowFactor(vec3(0.0, 1.0, 0.0));
-          gl_FragColor = vec4(0.0, 0.0, 0.0, sh * 0.21 * fade);
+          vec2 floorUV = (vWorldPos.xz - uFloorC) * vec2(0.28, 1.12);
+          float penumbra = exp(-dot(floorUV, floorUV));
+          gl_FragColor = vec4(0.0, 0.0, 0.0, (0.15 * sh + 0.26 * penumbra) * fade);
           return;
         }
 
@@ -3492,26 +3500,25 @@
         float rough = clamp(uRoughness, 0.04, 1.0);
         float metal = uMetallic;
 
-        // Yüzey dokuları (mm ölçeğinde gürültü)
+        // Object-space grain stays attached to the surface as the camera moves.
         if (uGrain > 0.5 && uGrain < 1.5) {
-          float n = vnoise(vLocalPos * 160.0) * 0.6 + vnoise(vLocalPos * 420.0) * 0.4;
-          N = normalize(N + (vec3(vnoise(vLocalPos * 300.0 + 3.1), vnoise(vLocalPos * 300.0 + 7.7), vnoise(vLocalPos * 300.0 + 1.9)) - 0.5) * 0.22);
-          rough = clamp(rough + (n - 0.5) * 0.18, 0.3, 1.0);
-          albedo *= 0.61 + n * 0.64 + 0.20 * vnoise(vLocalPos * 21.0);
-          if (rough > 0.82) albedo *= 0.38;
-        } else if (uGrain > 1.5 && uGrain < 2.5) {
-          float n = vnoise(vLocalPos * 520.0);
-          rough = clamp(rough + (n - 0.5) * 0.25, 0.25, 1.0);
-          float brush = vnoise(vLocalPos * vec3(6.0, 210.0, 165.0));
-          float patina = vnoise(vLocalPos * 13.0);
-          albedo *= 0.55 + n * 0.4 + brush * 0.28 + patina * 0.35;
-          rough = clamp(rough + (brush - 0.5)*0.09,0.25,1.0);
-          float scuff = smoothstep(0.78,0.93,brush) * smoothstep(0.46,0.78,patina);
-          albedo = mix(albedo,vec3(0.35,0.32,0.28),0.32*scuff);
-        } else if (uGrain > 2.5) {
-          float n = vnoise(vec3(vLocalPos.x * 4.0, vLocalPos.y * 900.0, vLocalPos.z * 900.0));
-          rough = clamp(rough + (n - 0.5) * 0.12, 0.08, 1.0);
-          albedo *= 0.92 + n * 0.16;
+          float grain = vnoise(vLocalPos * 114.0) - 0.5;
+          float mottling = vnoise(vLocalPos * 15.0) - 0.5;
+          float rubber = smoothstep(0.83, 0.93, rough);
+          vec3 slope = vec3(grain, vnoise(vLocalPos * 114.0 + 4.3) - 0.5, mottling);
+          N = normalize(N + slope * 0.13);
+          rough = clamp(rough + grain * 0.12 + mottling * 0.05, 0.45, 1.0);
+          albedo *= (1.0 + 0.36 * grain + 0.19 * mottling) * (1.0 - 0.28 * rubber);
+        } else if (uGrain > 1.5) {
+          float brushed = step(2.5, uGrain);
+          float grain = vnoise(vLocalPos * 130.0) - 0.5;
+          float brush = vnoise(vLocalPos * vec3(3.0, 146.0, 164.0));
+          float finish = vnoise(vLocalPos * 9.0);
+          float scuff = smoothstep(0.79, 0.94, brush) * smoothstep(0.50, 0.84, finish);
+          rough = clamp(rough + grain * 0.09 + (brush - 0.5) * (0.12 + brushed * 0.12)
+                        + (finish - 0.5) * 0.08 - scuff * 0.09, 0.16, 0.84);
+          albedo *= 0.85 + grain * 0.17 + brush * 0.14 + finish * 0.16;
+          albedo = mix(albedo, vec3(0.27, 0.28, 0.29), scuff * (0.17 - 0.12 * brushed));
         }
 
         if (uSectionHatch > 0.5) {
@@ -3524,17 +3531,19 @@
         float sh = shadowFactor(N);
 
         vec3 color = vec3(0.0);
-        color += directLight(N, V, uLightDir, vec3(3.4, 3.25, 3.05) * sh, albedo, F0, metal, rough);
-        color += directLight(N, V, normalize(vec3(-0.75, 0.35, 0.55)), vec3(0.75, 0.85, 1.05), albedo, F0, metal, rough);
-        color += directLight(N, V, normalize(vec3(-0.2, 0.3, -1.0)), vec3(1.3, 1.3, 1.35), albedo, F0, metal, rough);
+        color += directLight(N, V, uLightDir, vec3(3.05, 2.94, 2.80) * sh, albedo, F0, metal, rough);
+        color += directLight(N, V, normalize(vec3(-0.75, 0.35, 0.55)), vec3(0.88, 0.99, 1.14), albedo, F0, metal, rough);
+        color += directLight(N, V, normalize(vec3(-0.2, 0.3, -1.0)), vec3(1.15, 1.28, 1.52), albedo, F0, metal, rough);
 
         // Ortam: yarıküre dağınık ışık + stüdyo yansıması
         vec3 R = reflect(-V, N);
         vec3 Fa = F_Schlick(NdotV, F0) * (1.0 - rough * 0.55);
         vec3 hemi = mix(vec3(0.035, 0.035, 0.04), vec3(0.20, 0.22, 0.25), N.y * 0.5 + 0.5);
-        float ao = 0.55 + 0.45 * sh;
+        float ao = 0.46 + 0.54 * sh;
+        float matte = smoothstep(0.52, 0.94, rough);
+        float reflection = (0.22 + 0.78 * ao) * (1.0 - 0.66 * matte);
         color += albedo * (1.0 - metal) * hemi * ao;
-        color += studioEnv(R, rough) * Fa * (0.35 + 0.65 * ao);
+        color += studioEnv(R, rough) * Fa * reflection;
 
         // Sıcak namlunun kızıl ışıması (>110 °C)
         if (uIsBarrel > 0.5 && uThermalTemp > 110.0) {
@@ -3544,16 +3553,16 @@
         }
 
         color += uEmissive * 2.2;
-        // Soft rim and reflected studio panels.
-        color += vec3(0.11,0.15,0.21) * pow(1.0 - clamp(NdotV,0.0,1.0),3.0) * (0.3 + 0.7*max(N.y,0.0));
-        color += (uGrain == 1.0 ? 0.34 : 0.76) * vec3(0.021,0.029,0.041) * max(0.0,dot(N,normalize(vec3(0.55,0.45,0.3)))) * (0.4+0.6*sh);
-        color += vec3(0.13,0.08,0.04) * pow(max(0.0,dot(N,normalize(vec3(0.9,0.15,0.1)))),4.0);
+        // Grazing light follows the normal, leaving recesses and rubber darker.
+        float rim = pow(1.0 - clamp(NdotV, 0.0, 1.0), 3.0);
+        color += vec3(0.11, 0.14, 0.19) * rim * (0.22 + 0.78 * max(N.y, 0.0)) * ao;
+        color += vec3(0.075, 0.054, 0.033) * pow(max(N.x, 0.0), 4.0) * reflection;
         if (uFlash.y > 0.001) {
           vec3 ray = vec3(uFlash.x,0.055,0.09) - vWorldPos;
           vec3 tint = vec3(1.0,0.41,0.12) * (uFlash.y / (0.23 + dot(ray,ray)));
           color += tint * (0.10 + 0.36 * max(dot(N,normalize(ray)),0.0));
         }
-        color = aces(color * vec3(1.03,1.08,1.14));
+        color = aces(color * vec3(1.06, 1.08, 1.10));
         gl_FragColor = vec4(pow(color, vec3(1.0 / 2.2)), uAlpha);
       }
     `;
@@ -4390,9 +4399,9 @@
     powder:    { color: [0.17, 0.17, 0.15], metallic: 0.0, roughness: 0.9, grain: 1 },
     primer:    { color: [0.72, 0.72, 0.70], metallic: 1.0, roughness: 0.3 },
     steel:     { color: [0.66, 0.67, 0.68], metallic: 1.0, roughness: 0.30, grain: 3 },
-    steelDark: { color: [0.20, 0.205, 0.21], metallic: 0.85, roughness: 0.42, grain: 2 },
+    steelDark: { color: [0.20, 0.205, 0.21], metallic: 0.85, roughness: 0.37, grain: 2 },
     parker:    { color: [0.17, 0.175, 0.18], metallic: 0.6, roughness: 0.55, grain: 2 },
-    anodized:  { color: [0.20, 0.205, 0.215], metallic: 0.7, roughness: 0.46, grain: 2 },
+    anodized:  { color: [0.20, 0.205, 0.215], metallic: 0.72, roughness: 0.41, grain: 2 },
     spring:    { color: [0.50, 0.50, 0.52], metallic: 1.0, roughness: 0.32 },
     section:   { color: [0.62, 0.64, 0.66], metallic: 0.6, roughness: 0.45, sectionHatch: true }
   };
@@ -5067,7 +5076,7 @@
     if (viewState.cutaway) drawLitMesh(cadMeshes.magazine, asmMat, vp, eye, M('anodized', { temp: 26 }));
 
     // Dış gövde: polimer kundak/kabza, eloksal metal parçalar, optik camı
-    drawLitMesh(cadMeshes.furPolymer, asmMat, vp, eye, { color: furnitureColor, metallic: 0.0, roughness: 0.72, grain: 1, temp: 24 });
+    drawLitMesh(cadMeshes.furPolymer, asmMat, vp, eye, { color: furnitureColor, metallic: 0.0, roughness: 0.76, grain: 1, temp: 24 });
     drawLitMesh(cadMeshes.furDark, asmMat, vp, eye, M('anodized', { temp: 26 }));
     drawLitMesh(cadMeshes.furTrim, asmMat, vp, eye, M('steelDark', { color: [0.40, 0.38, 0.34], roughness: 0.34, temp: 26 }));
     drawLitMesh(cadMeshes.furRubber, asmMat, vp, eye, { color: [0.048, 0.042, 0.039], metallic: 0, roughness: 0.94, grain: 1, temp: 24 });
