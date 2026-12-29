@@ -1589,9 +1589,9 @@
           </div>
         </div>
 
-        <div class="legend-bar">
+        <div class="legend-bar" role="group" aria-labelledby="legendTitle">
           <span id="legendTitle">Gaz Basıncı</span>
-          <div id="legendGrad" class="legend-grad"></div>
+          <div id="legendGrad" class="legend-grad" role="img"></div>
           <span id="legendMax">380 MPa</span>
         </div>
 
@@ -6302,6 +6302,9 @@ body.showcase .viewport-wrap.labInspect{grid-template-rows:auto minmax(0,1fr) au
     const grad = document.getElementById('legendGrad');
     const maxEl = document.getElementById('legendMax');
     document.querySelector('.viewport-wrap').classList.toggle('thermal-view',viewState.thermal);
+    grad.setAttribute('aria-label', viewState.thermal
+      ? T('Düşükten yüksek şematik sıcaklığa renk aralığı', 'Color scale from low to high schematic temperature')
+      : T('Düşükten yüksek basınca renk aralığı', 'Color scale from low to high pressure'));
     if (viewState.thermal) {
       title.textContent = T('Şematik ısı · ', 'Schematic heat · ') + thermalMin + ' °C';
       grad.className = 'legend-grad thermal';
