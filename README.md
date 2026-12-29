@@ -20,6 +20,18 @@ Select the method label on any Results card to see the assumptions behind that q
 
 On desktop, use the panel button to hide or restore settings. Select `Present` to expand the 3D view, keep the live readings and use the playback controls. Press `Esc` or select `Exit presentation` to return to the previous layout. Playback continues when you switch views.
 
+In presentation mode, press `?` for shortcuts. Use `Space` for playback, the left and right arrows to move along the timeline, `1`–`4` to select a profile, `H` for live readings, `R` to reset the camera and `F` for browser fullscreen. The profile view also supports `C` for a section and `T` for the thermal view.
+
+Open `3D Gallery` → `Technical library` to explore the 37 records. The library opens with eight schematic pistol exteriors. Choose `Use in simulation` to bring the rotating view into the workspace. The active generic profile supplies all computed values.
+
+From a pistol exterior, `Profile section` and `Profile thermal` temporarily display the selected generic system, which may be a different weapon type. These views do not represent the pistol's internals or temperature. Use `Back to exterior` to resume the pistol view or `Profile view` to leave it. In presentation mode, the corresponding shortcuts are `C`, `T` and `B` for section, thermal and return to exterior.
+
+The library links 15 distinct academic publications to model records. Each citation states whether the source names the model or only its family. A match identifies the equipment described in the source and does not validate simulated performance. `No match` means the limited search did not establish an academic match. Institutional reports are listed separately.
+
+Search by model, author, publication title, DOI or image license. Combine search terms with a source filter to narrow the list. A license filter applies to the image associated with the record. Check the image register for attribution and outstanding checks before reuse.
+
+The literature CSV includes all records and gives each linked publication its own row. Both exports use the selected interface language. External sources require a connection and open only on request.
+
 The settings panel shows muzzle velocity, energy, and peak pressure. Select `?` for a short explanation of a parameter. A dot marks each modified setting and its tab. Choose `Reset profile` to restore the selected profile’s defaults.
 
 On a phone, drag with one finger to rotate, pinch to zoom, and swipe outside the 3D view to scroll the page. Tap `Live values` to expand the readings. To inspect a plot, move the pointer or your finger over the curve, or focus the chart and use the left and right arrow keys.
@@ -56,6 +68,22 @@ The thermal view maps simulated temperatures to a schematic color distribution. 
 </table>
 
 On the Results page, `CSV` exports the time series. `Range card (CSV)` exports samples at 50 m intervals from 0 to 800 m. If the simulated trajectory ends earlier, the file stops at the last available sample.
+
+### Comparing scenarios
+
+1. In Results, choose `Save as A` to keep a reference for the active chart.
+2. Change settings in Simulation and return to the same chart. The dashed curves show A and the solid curves show the current run B. The pressure and velocity time plot aligns the two runs at ignition.
+3. Choose `Differences` to review changed settings and the absolute and percentage changes in the summary values. Choose `Save PNG` to export the active plot or `Clear A` to remove its reference.
+
+Each chart keeps its own reference except the dedicated Open vs Closed view, which already compares two series. Under Weather, two independent slots store temperature, relative humidity, altitude and crosswind. All slots and chart references clear on reload.
+
+### Presenting and saving a run
+
+For a short demonstration, select a profile in Simulation and enter `Present`. Start playback with `Space`, pause it and step through the timeline with the arrow keys. Toggle the section with `C` and the thermal view with `T`. Press `Esc` to return, then open Results and select the chart you want to discuss.
+
+Choose `Methods and limits` to review the assumptions behind the run. The panel checks the atmospheric inputs against the stated range for the humidity correction. The software tests check model behavior. Estimating confidence intervals would require independent observations and information about input uncertainty.
+
+Choose `Report` to preview three A4 pages covering the selected chart and summary, input settings, and methods with references. If the chart has a saved scenario A, the report includes both scenarios and highlights changed inputs. Choose `Print / Save PDF` and select the PDF destination in the browser. Use A4 paper at 100% scale with browser headers and footers off.
 
 ## Reliability and stoppages
 
@@ -126,7 +154,7 @@ Q &= \frac{0.135\, F C}{\gamma-1}
 \end{aligned}
 ```
 
-The model uses the Churchill–Chu natural convection correlation for a horizontal cylinder to calculate h(T). It assumes an emissivity ε<sub>r</sub> = 0.8 for oxidized steel. The [barrel heating study](https://doi.org/10.14429/dsj.74.18460) gives a steel density of 7801 kg/m³ and temperature-dependent heat capacity (Table 1). The simulator holds specific heat fixed at the 293 K value of 480.3 J/(kg·K). The study assumes internal convection of 11.35 W/(m²·K). Applying this term only in open-bolt mode is a simulator assumption. The model approximates localized heating near the throat using the following relation.
+The model uses the Churchill–Chu natural convection correlation for a horizontal cylinder to calculate h(T). It assumes an emissivity ε<sub>r</sub> = 0.8 for oxidized steel. [Noja et al., Defence Science Journal 74(1), 22–35 (2024)](https://doi.org/10.14429/dsj.74.18460) report a steel density of 7801 kg/m³ and temperature-dependent heat capacity (Table 1). The simulator holds specific heat fixed at the 293 K value of 480.3 J/(kg·K). The study assumes internal convection of 11.35 W/(m²·K). Applying this term only in open-bolt mode is a simulator assumption. The model approximates localized heating near the throat using the following relation.
 
 ```math
 T_{\mathrm{chamber}} = T_\infty + 1.65\,(T - T_\infty)
